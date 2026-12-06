@@ -1,7 +1,7 @@
 # RTA: A Real-Time Agent Architecture for Full-Duplex Voice, Low-Latency Decision Routing, and Pluggable Harness Execution
 
 <div class="authors">
-<p class="author">tobegit3hub@gmail.com</p>
+<p class="author">tobeg3oogle@gmail.com</p>
 <p class="meta">Preprint · December 7, 2026 · Code: <a href="https://github.com/tobegit3hub/rt-agent">github.com/tobegit3hub/rt-agent</a></p>
 </div>
 

@@ -27,7 +27,7 @@ page = f"""<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="author" content="tobegit3hub@gmail.com">
+<meta name="author" content="tobeg3oogle@gmail.com">
 <meta name="description" content="RTA: A Real-Time Agent Architecture for Full-Duplex Voice, Low-Latency Decision Routing, and Pluggable Harness Execution">
 <title>RTA: A Real-Time Agent Architecture for Full-Duplex Voice, Low-Latency Decision Routing, and Pluggable Harness Execution</title>
 <style>
@@ -82,7 +82,7 @@ doc = pymupdf.open(path)
 meta = doc.metadata or {}
 meta.update({
     "title": "RTA: A Real-Time Agent Architecture for Full-Duplex Voice, Low-Latency Decision Routing, and Pluggable Harness Execution",
-    "author": "tobegit3hub@gmail.com",
+    "author": "tobeg3oogle@gmail.com",
     "subject": "Real-Time Agent (RTA) system paper",
     "keywords": "real-time agent, full-duplex speech, decision routing, coding agents, harness execution",
     "creator": "RTA paper build",
@@ -93,7 +93,7 @@ tmp = path.with_suffix(".meta.pdf")
 doc.save(tmp, garbage=3, deflate=True)
 doc.close()
 tmp.replace(path)
-print("set PDF metadata: author = tobegit3hub@gmail.com")
+print("set PDF metadata: author = tobeg3oogle@gmail.com")
 PYMETA
 
 echo "wrote $PDF"

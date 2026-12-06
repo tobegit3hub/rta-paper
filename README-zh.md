@@ -4,7 +4,7 @@
 
 **RTA：面向全双工语音、低延时决策路由与可插拔 Harness 执行的实时 Agent 架构**
 
-作者：[tobegit3hub@gmail.com](mailto:tobegit3hub@gmail.com)
+作者：[tobeg3oogle@gmail.com](mailto:tobeg3oogle@gmail.com)
 
 - [中文 PDF](rta-real-time-agent-paper-zh.pdf)
 - [中文源文件](rta-real-time-agent-paper-zh.md)

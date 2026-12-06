@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="author" content="tobegit3hub@gmail.com">
+<meta name="author" content="tobeg3oogle@gmail.com">
 <meta name="description" content="RTA: A Real-Time Agent Architecture for Full-Duplex Voice, Low-Latency Decision Routing, and Pluggable Harness Execution">
 <title>RTA: A Real-Time Agent Architecture for Full-Duplex Voice, Low-Latency Decision Routing, and Pluggable Harness Execution</title>
 <style>
@@ -17,7 +17,7 @@
     color: #777;
   }
   @bottom-left {
-    content: "tobegit3hub@gmail.com";
+    content: "tobeg3oogle@gmail.com";
     font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
     font-size: 7.6pt;
     color: #777;
@@ -401,7 +401,7 @@ hr {
 <main>
 <h1>RTA: A Real-Time Agent Architecture for Full-Duplex Voice, Low-Latency Decision Routing, and Pluggable Harness Execution</h1>
 <div class="authors">
-<p class="author">tobegit3hub@gmail.com</p>
+<p class="author">tobeg3oogle@gmail.com</p>
 <p class="meta">Preprint · December 7, 2026 · Code: <a href="https://github.com/tobegit3hub/rt-agent">github.com/tobegit3hub/rt-agent</a></p>
 </div><div class="abstract">
 <p><b>Abstract.</b> Conversational agents are usually exposed through a turn-based text box: the user writes a prompt, waits for a streamed response, and reads the result. This interface makes the human responsible for translating intent into text and for monitoring the agent's intermediate output. We present RTA (Real-Time Agent), a system architecture that replaces this loop with continuous, interruptible voice input, low-latency decision routing, pluggable execution engines, and outcome-centric speech output. The human speaks whenever desired, interrupts at any time, pauses or cancels by voice, watches the artifact change in place, and listens to a short spoken summary when the task finishes.</p><p>The architecture separates four concerns that are usually entangled in a single agent loop: (i) a cloud full-duplex voice model that performs streaming ASR and turn delegation; (ii) a local orchestrator that owns audio, interruption, deduplication, cancellation, and event serialization; (iii) a low-latency decision model that routes each turn to local rules, an OpenAI-compatible LLM with tools, or a coding harness; and (iv) a dedicated speech-output path that sanitizes and speaks results without blocking the microphone. We describe a working Python implementation on macOS using Qwen-Audio-Live, DeepSeek Flash, Qwen3-TTS, and the DeepSeek Harness, covering the wire protocol, state machines, prompts, thresholds, fallbacks, and test suite. The implementation is 4,241 lines of application code plus 1,426 lines of tests, and all 110 unit tests pass. Two screen-recorded demonstrations show a 30-second page build and a two-minute in-place modification of an existing architecture page. We report a qualitative evaluation and a detailed latency/cost budget rather than claiming an unmeasured end-to-end speedup, and we discuss the limits of local barge-in, workspace isolation, and harness generality. The central thesis is that the next interaction bottleneck is human attention, and that a real-time agent should be designed around outcomes rather than around a transcript.</p><p class="keywords"><b>Keywords:</b> real-time agent; full-duplex speech; voice user interface; decision routing; coding agents; harness execution; human–AI interaction; outcome-centric interfaces.</p>

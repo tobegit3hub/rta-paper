@@ -4,7 +4,7 @@ English | [简体中文](README-zh.md)
 
 **RTA: A Real-Time Agent Architecture for Full-Duplex Voice, Low-Latency Decision Routing, and Pluggable Harness Execution**
 
-Author: [tobegit3hub@gmail.com](mailto:tobegit3hub@gmail.com)
+Author: [tobeg3oogle@gmail.com](mailto:tobeg3oogle@gmail.com)
 
 - [English PDF](rta-real-time-agent-paper.pdf)
 - [English source](rta-real-time-agent-paper.md)

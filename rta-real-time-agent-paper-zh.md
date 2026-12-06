@@ -1,7 +1,7 @@
 # RTA：面向全双工语音、低延时决策路由与可插拔 Harness 执行的实时 Agent 架构
 
 <div class="authors">
-<p class="author">tobegit3hub@gmail.com</p>
+<p class="author">tobeg3oogle@gmail.com</p>
 <p class="meta">预印本（中文版） · 2026 年 12 月 7 日 · 代码：<a href="https://github.com/tobegit3hub/rt-agent">github.com/tobegit3hub/rt-agent</a></p>
 </div>
 

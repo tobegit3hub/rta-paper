@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="author" content="tobegit3hub@gmail.com">
+<meta name="author" content="tobeg3oogle@gmail.com">
 <meta name="description" content="RTA：面向全双工语音、低延时决策路由与可插拔 Harness 执行的实时 Agent 架构">
 <title>RTA：面向全双工语音、低延时决策路由与可插拔 Harness 执行的实时 Agent 架构</title>
 <style>
@@ -17,7 +17,7 @@
     color: #777;
   }
   @bottom-left {
-    content: "tobegit3hub@gmail.com";
+    content: "tobeg3oogle@gmail.com";
     font-family: "PingFang SC", "Heiti SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
     font-size: 7.6pt;
     color: #777;
@@ -406,7 +406,7 @@ table.tool-table td:first-child code {
 <main>
 <h1>RTA：面向全双工语音、低延时决策路由与可插拔 Harness 执行的实时 Agent 架构</h1>
 <div class="authors">
-<p class="author">tobegit3hub@gmail.com</p>
+<p class="author">tobeg3oogle@gmail.com</p>
 <p class="meta">预印本（中文版） · 2026 年 12 月 7 日 · 代码：<a href="https://github.com/tobegit3hub/rt-agent">github.com/tobegit3hub/rt-agent</a></p>
 </div><div class="abstract">
 <p><b>摘要。</b> 对话式 Agent 通常通过回合制文本框呈现：用户写下提示词，等待流式响应，然后阅读结果。这种界面让人承担了把意图翻译成文本、并持续监控 Agent 中间输出的责任。本文提出 RTA（Real-Time Agent，实时 Agent）系统架构，用连续、可打断的语音输入，低延时决策路由，可插拔执行引擎，以及以结果为中心的语音输出取代上述循环。人可以在任意时刻说话、任意时刻打断，用语音暂停或取消，直接观察产物在原地的变化，并在任务完成时收听一句简短的语音总结。</p><p>该架构把通常纠缠在单一 Agent 循环中的四件事拆开：（i）云端全双工语音模型，负责流式 ASR 与轮次委派；（ii）本地编排器，负责音频、打断、去重、取消和事件串行化；（iii）低延时决策模型，把每一轮路由到本地规则、带工具的 OpenAI 兼容大模型，或编程 Harness；（iv）独立语音输出路径，在不阻塞麦克风的前提下清洗并播报结果。本文描述一个在 macOS 上可运行的 Python 实现，使用 Qwen-Audio-Live、DeepSeek Flash、Qwen3-TTS 和 DeepSeek Harness，覆盖线协议、状态机、提示词、阈值、兜底路径和测试套件。实现包含 4,241 行应用代码与 1,426 行测试代码，110 个单元测试全部通过。两段屏幕录制演示分别展示 30 秒的页面构建，以及对一份已有架构页面的两分钟原地修改。本文给出定性评估和详细的延时/成本预算，而不宣称未经测量的端到端加速；同时讨论本地打断、工作区隔离和 Harness 通用性的边界。核心论点是：下一个交互瓶颈是人的注意力，实时 Agent 应当围绕结果而不是围绕对话记录来设计。</p><p class="keywords"><b>关键词：</b>实时 Agent；全双工语音；语音用户界面；决策路由；编程 Agent；Harness 执行；人机交互；以结果为中心的界面。</p>
