@@ -1,0 +1,2314 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="tobegit3hub@gmail.com">
+<meta name="description" content="RTA：面向全双工语音、低延时决策路由与可插拔 Harness 执行的实时 Agent 架构">
+<title>RTA：面向全双工语音、低延时决策路由与可插拔 Harness 执行的实时 Agent 架构</title>
+<style>
+@page {
+  size: A4;
+  margin: 22mm 22mm 24mm 22mm;
+  @top-right {
+    content: "RTA：实时 Agent 架构 · 预印本";
+    font-family: "PingFang SC", "Heiti SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+    font-size: 7.6pt;
+    color: #777;
+  }
+  @bottom-left {
+    content: "tobegit3hub@gmail.com";
+    font-family: "PingFang SC", "Heiti SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+    font-size: 7.6pt;
+    color: #777;
+  }
+  @bottom-right {
+    content: counter(page);
+    font-family: "PingFang SC", "Heiti SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+    font-size: 8.5pt;
+    color: #333;
+  }
+}
+
+html {
+  font-size: 10.5pt;
+}
+
+body {
+  margin: 0;
+  color: #111;
+  background: #fff;
+  font-family: "Songti SC", "STSong", "Noto Serif CJK SC", "SimSun", serif;
+  font-size: 10.5pt;
+  line-height: 1.72;
+  text-align: justify;
+  text-justify: inter-ideograph;
+  hyphens: none;
+  -webkit-hyphens: auto;
+  orphans: 3;
+  widows: 3;
+}
+
+main {
+  max-width: 100%;
+}
+
+h1 {
+  margin: 0 0 10pt;
+  font-size: 19pt;
+  line-height: 1.38;
+  font-weight: 700;
+  text-align: center;
+  letter-spacing: -0.01em;
+}
+
+h2 {
+  margin: 20pt 0 7pt;
+  padding-top: 7pt;
+  border-top: 0.6pt solid #c9c9c9;
+  font-size: 13.8pt;
+  line-height: 1.4;
+  font-weight: 700;
+  text-align: left;
+  break-after: avoid;
+}
+
+h3 {
+  margin: 13pt 0 5pt;
+  font-size: 11.6pt;
+  line-height: 1.4;
+  font-weight: 700;
+  text-align: left;
+  break-after: avoid;
+}
+
+p {
+  margin: 0 0 6.5pt;
+}
+
+a {
+  color: #174a7c;
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+b, strong {
+  font-weight: 700;
+}
+
+ul, ol {
+  margin: 4pt 0 8pt;
+  padding-left: 18pt;
+}
+
+li {
+  margin: 0 0 3pt;
+}
+
+blockquote {
+  margin: 9pt 0;
+  padding: 7pt 11pt;
+  border-left: 2.5pt solid #6b7280;
+  background: #f7f7f7;
+  color: #222;
+  font-style: italic;
+}
+
+blockquote p {
+  margin: 0;
+}
+
+code {
+  font-family: "SFMono-Regular", "SF Mono", Menlo, Consolas, "Liberation Mono", "PingFang SC", monospace;
+  font-size: 0.84em;
+  background: #f2f4f6;
+  border: 0.4pt solid #d8dee4;
+  border-radius: 2pt;
+  padding: 0.3pt 2.2pt;
+  white-space: break-spaces;
+}
+
+pre {
+  margin: 7pt 0 10pt;
+  padding: 8pt 9pt;
+  background: #f7f8fa;
+  border: 0.5pt solid #cfd6dd;
+  border-radius: 3pt;
+  font-family: "SFMono-Regular", "SF Mono", Menlo, Consolas, "Liberation Mono", "PingFang SC", monospace;
+  font-size: 7.8pt;
+  line-height: 1.36;
+  text-align: left;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  break-inside: avoid;
+}
+
+pre code {
+  background: none;
+  border: 0;
+  padding: 0;
+  font-size: 1em;
+  white-space: inherit;
+}
+
+figure {
+  margin: 11pt 0 12pt;
+  text-align: center;
+  break-inside: avoid;
+}
+
+figure img {
+  display: block;
+  max-width: 100%;
+  max-height: 168mm;
+  margin: 0 auto;
+  border: 0.5pt solid #d5d5d5;
+  background: #fff;
+}
+
+figure.fig-arch {
+  margin: 6pt 0 7pt;
+}
+
+figure.fig-arch img {
+  max-width: 94%;
+}
+
+figure.fig-arch figcaption {
+  font-size: 8.0pt;
+  line-height: 1.45;
+}
+
+figure.fig-medium img {
+  max-width: 82%;
+}
+
+figure.fig-tall img {
+  max-width: 71%;
+}
+
+figcaption {
+  margin: 5pt auto 0;
+  max-width: 95%;
+  font-family: "PingFang SC", "Heiti SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+  font-size: 8.4pt;
+  line-height: 1.55;
+  color: #333;
+  text-align: left;
+}
+
+.table-caption {
+  margin: 10pt 0 3pt;
+  font-family: "PingFang SC", "Heiti SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+  font-size: 8.6pt;
+  line-height: 1.35;
+  font-weight: 700;
+  color: #222;
+  break-after: avoid;
+}
+
+table {
+  width: 100%;
+  margin: 0 0 10pt;
+  border-collapse: collapse;
+  border-spacing: 0;
+  font-family: "PingFang SC", "Heiti SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+  font-size: 8.0pt;
+  line-height: 1.45;
+  text-align: left;
+  break-inside: auto;
+}
+
+thead {
+  display: table-header-group;
+}
+
+tr {
+  break-inside: avoid;
+}
+
+th, td {
+  border: 0.45pt solid #b9c0c7;
+  padding: 3.2pt 4.2pt;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+th {
+  background: #eef1f4;
+  font-weight: 700;
+}
+
+tbody tr:nth-child(even) {
+  background: #fafbfc;
+}
+
+.equation {
+  position: relative;
+  margin: 7pt 0 9pt;
+  text-align: center;
+  font-size: 10.4pt;
+  line-height: 1.45;
+}
+
+.eqno {
+  position: absolute;
+  right: 0;
+  top: 0;
+  font-size: 9.4pt;
+}
+
+.algorithm {
+  margin: 9pt 0 11pt;
+  padding: 7pt 9pt 6pt;
+  border: 0.55pt solid #8f9aa5;
+  background: #fbfbfc;
+  break-inside: avoid;
+}
+
+.alg-title {
+  margin-bottom: 4pt;
+  font-family: "PingFang SC", "Heiti SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+  font-size: 8.8pt;
+  line-height: 1.3;
+  text-align: left;
+}
+
+.algorithm pre {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 7.7pt;
+  line-height: 1.34;
+}
+
+.authors {
+  margin: 4pt 0 14pt;
+  text-align: center;
+}
+
+.authors .author {
+  margin: 0;
+  font-size: 11.5pt;
+  font-weight: 700;
+}
+
+.authors .meta {
+  margin: 3pt 0 0;
+  font-family: "PingFang SC", "Heiti SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+  font-size: 8.6pt;
+  color: #555;
+}
+
+.abstract {
+  margin: 12pt 0 8pt;
+  padding: 10pt 12pt;
+  border-left: 2.5pt solid #174a7c;
+  background: #f6f8fa;
+  font-size: 9.6pt;
+  line-height: 1.68;
+  text-align: justify;
+}
+
+.abstract p {
+  margin: 0 0 6pt;
+}
+
+.abstract p:last-child {
+  margin-bottom: 0;
+}
+
+.abstract .keywords {
+  margin-top: 7pt;
+  font-size: 9pt;
+  line-height: 1.4;
+}
+
+.references {
+  padding-left: 18pt;
+  font-size: 8.8pt;
+  line-height: 1.55;
+}
+
+.references li {
+  margin-bottom: 3.2pt;
+  text-align: left;
+}
+
+.pagebreak {
+  break-before: page;
+}
+
+.author-note {
+  margin-top: 16pt;
+  padding-top: 8pt;
+  border-top: 0.5pt solid #c9c9c9;
+  font-size: 8.6pt;
+  line-height: 1.55;
+  color: #444;
+}
+
+.author-note p {
+  margin: 0;
+}
+
+hr {
+  border: 0;
+  border-top: 0.5pt solid #d0d0d0;
+  margin: 15pt 0;
+}
+
+@media screen {
+  body {
+    background: #e9ecef;
+  }
+  main {
+    box-sizing: border-box;
+    width: 210mm;
+    min-height: 297mm;
+    margin: 18px auto;
+    padding: 22mm 22mm 24mm;
+    background: #fff;
+    box-shadow: 0 1px 8px rgba(0, 0, 0, 0.12);
+  }
+}
+
+@media print {
+  body {
+    background: #fff;
+  }
+  main {
+    width: auto;
+    margin: 0;
+    padding: 0;
+    box-shadow: none;
+  }
+  a {
+    color: #111;
+  }
+  figure, table, .algorithm, .abstract {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
+
+table.tool-table td:first-child code {
+  white-space: nowrap;
+}
+
+</style>
+</head>
+<body>
+<main>
+<h1>RTA：面向全双工语音、低延时决策路由与可插拔 Harness 执行的实时 Agent 架构</h1>
+<div class="authors">
+<p class="author">tobegit3hub@gmail.com</p>
+<p class="meta">预印本（中文版） · 2026 年 12 月 7 日 · 代码：<a href="https://github.com/tobegit3hub/rt-agent">github.com/tobegit3hub/rt-agent</a></p>
+</div><div class="abstract">
+<p><b>摘要。</b> 对话式 Agent 通常通过回合制文本框呈现：用户写下提示词，等待流式响应，然后阅读结果。这种界面让人承担了把意图翻译成文本、并持续监控 Agent 中间输出的责任。本文提出 RTA（Real-Time Agent，实时 Agent）系统架构，用连续、可打断的语音输入，低延时决策路由，可插拔执行引擎，以及以结果为中心的语音输出取代上述循环。人可以在任意时刻说话、任意时刻打断，用语音暂停或取消，直接观察产物在原地的变化，并在任务完成时收听一句简短的语音总结。</p><p>该架构把通常纠缠在单一 Agent 循环中的四件事拆开：（i）云端全双工语音模型，负责流式 ASR 与轮次委派；（ii）本地编排器，负责音频、打断、去重、取消和事件串行化；（iii）低延时决策模型，把每一轮路由到本地规则、带工具的 OpenAI 兼容大模型，或编程 Harness；（iv）独立语音输出路径，在不阻塞麦克风的前提下清洗并播报结果。本文描述一个在 macOS 上可运行的 Python 实现，使用 Qwen-Audio-Live、DeepSeek Flash、Qwen3-TTS 和 DeepSeek Harness，覆盖线协议、状态机、提示词、阈值、兜底路径和测试套件。实现包含 4,241 行应用代码与 1,426 行测试代码，110 个单元测试全部通过。两段屏幕录制演示分别展示 30 秒的页面构建，以及对一份已有架构页面的两分钟原地修改。本文给出定性评估和详细的延时/成本预算，而不宣称未经测量的端到端加速；同时讨论本地打断、工作区隔离和 Harness 通用性的边界。核心论点是：下一个交互瓶颈是人的注意力，实时 Agent 应当围绕结果而不是围绕对话记录来设计。</p><p class="keywords"><b>关键词：</b>实时 Agent；全双工语音；语音用户界面；决策路由；编程 Agent；Harness 执行；人机交互；以结果为中心的界面。</p>
+</div><h2>1. 引言</h2>
+<p>大语言模型最主要的交互界面仍然是文本框。用户输入请求，响应逐 token 流式返回，用户再逐字阅读。这种模式具有极强的通用性，但它规定了一种特定的分工：人必须先把意图压缩成格式良好的提示词，再监控一段很长的输出，判断模型是否跑偏。对编程 Agent 而言，这种错位更加明显。Agent 可能读取文件、运行命令、生成 diff，但人却被要求盯着终端日志或聊天记录，而真正的产物——页面、文档或代码仓库——却在别处发生变化。</p>
+<p>随着模型能力增强，界面反而成为限制因素。三种成本占据主导。第一是<strong>表达成本</strong>：用户必须把目标翻译成文本，而且往往要反复迭代。第二是<strong>监控成本</strong>：用户必须盯着中间 token 或工具调用，才能及时发现错误。第三是<strong>上下文切换成本</strong>：用户必须把注意力在对话和被修改的产物之间来回移动。实时 Agent 应当同时降低这三种成本。</p>
+<p>RTA（Real-Time Agent，实时 Agent）正是围绕这一目标构建的系统架构。它的交互契约刻意保持简单：</p>
+<blockquote>
+<p>人可以在任意时刻说话、任意时刻打断，观察产物，并聆听结果。</p>
+</blockquote>
+<p>传统语言模型的「输入 + 输出」循环，变成「结果 + 语音」。语音不是文本内容的替代品，而是控制平面。产物是共享状态。Agent 的职责是让产物正确，并用简短的话告诉人发生了什么变化。</p>
+<p>本文描述这一想法的完整实现。系统对硬件要求刻意保持克制——一台 macOS 笔记本、一个麦克风、FFmpeg，以及访问模型 API 的网络——但它组合了通常被分开研究的多个组件：</p>
+<ul>
+<li><strong>全双工语音前端</strong>：流式传输音频、执行 ASR、检测轮次并委派工作；</li>
+<li><strong>本地编排器</strong>：实现打断、暂停/恢复、取消、去重和单写者事件模型；</li>
+<li><strong>选择性改写门控</strong>：判断语音转写文本在变成提示词之前是否需要清理；</li>
+<li><strong>低延时决策路由</strong>：在本地规则、带工具的大模型和编程 Harness 之间选择；</li>
+<li><strong>可插拔 Harness 层</strong>：把编程 Agent 作为独立进程运行，流式输出进度，取消其进程组，并总结其输出；</li>
+<li><strong>独立语音输出路径</strong>：清洗 Markdown 和代码，合成语音，并在用户打断时立即让出。</li>
+</ul>
+<p>实现代码位于 <a href="https://github.com/tobegit3hub/rt-agent">github.com/tobegit3hub/rt-agent</a>。仓库包含两段录屏演示：30 秒的语音驱动页面构建，以及两分钟的语音驱动 AI Infra 架构页面修改。代码刻意保持显式：阈值、超时、提示词、事件名和兜底路径都在源码中可见，而不是藏在框架背后。</p>
+<h3>1.1 主要贡献</h3>
+<p>本文的贡献如下。</p>
+<ol>
+<li><p><strong>一种以结果为中心的实时 Agent 架构。</strong> 本文展示如何把全双工语音模型、本地编排器、决策路由和多个执行引擎组合起来，同时不让任何单个组件阻塞音频循环。架构见图 1，具体规范见第 3 至第 10 节。</p>
+</li>
+<li><p><strong>客户端委派与打断设计。</strong> 云端语音模型负责 ASR 和轮次检测，但把执行委派给本地进程。打断在本地通过基于 RMS 的语音打断、过期事件抑制和重新激活条件实现；暂停/恢复、语音取消和 ASR 兜底都集成在同一个状态机中（第 5 节）。</p>
+</li>
+<li><p><strong>选择性改写与三路路由策略。</strong> 一个快速决策模型估计转写文本是否需要改写，以及适合哪一类执行。策略包含改写阈值、Harness 置信度门控、显式意图检测、失败兜底，以及在有界工具循环耗尽后的自动升级（第 6 至第 8 节）。</p>
+</li>
+<li><p><strong>最小可插拔 Harness 契约。</strong> Harness 被视为独立进程：接收提示词，在工作区中运行，并输出 NDJSON 进度事件。契约足够小，可以支持多个 Harness，并保持语音循环响应性（第 8.5 至 8.7 节）。</p>
+</li>
+<li><p><strong>可复现的实现与评估材料。</strong> 本文给出模块级实现细节、110 个测试的单元测试套件、两段演示、延时预算，以及明确的未评估事项清单（第 13 至第 14 节与附录 A 至 E）。</p>
+</li>
+</ol>
+<h3>1.2 范围与非目标</h3>
+<p>本文是一篇系统论文，不是新的语音或语言模型。本文不宣称提出新的 ASR 架构、新的路由目标函数或正式的用户研究。评估是定性的、以机制为中心的：记录实现做了什么、演示展示了什么、哪些性质被测试。本文刻意避免编造未经受控条件测量的端到端延时数字；取而代之的是报告决定延时的常量、关键路径和跳过机制（第 12 节）。</p>
+<p>全文组织如下。第 2 节回顾相关工作。第 3 节给出系统总览与需求。第 4 至第 10 节描述音频/会话层、轮次管理、改写、路由、执行引擎、工作区/会话管理和语音输出。第 11 至第 13 节覆盖可靠性、延时/成本与实现。第 14 节给出演示和测试证据。第 15 至第 17 节讨论启示、局限与结论。附录给出协议示例、参数、提示词译文和复现说明。</p>
+<h2>2. 背景与相关工作</h2>
+<h3>2.1 全双工语音模型</h3>
+<p>传统语音对话系统把 ASR、文本对话管理器和 TTS 串联起来。级联结构模块化、可检查，但会在每个边界增加延时，而且往往要求按键说话或严格的轮次边界。近期的语音语言模型走向端到端和全双工交互。Qwen-Audio 与 Qwen2-Audio 把音频理解能力扩展到大语言模型 [1, 2]。Moshi 探索了面向实时对话的语音-文本基础模型 [3]。GPT-4o 和 OpenAI Realtime API 提供低延时的语音到语音会话，并支持服务端轮次检测 [4, 12]。这些系统让持续聆听和自然打断在技术上成为可能。</p>
+<p>RTA 不训练新的语音模型。它把语音模型视为一个<strong>前端服务</strong>，承担三项职责：流式 ASR、轮次检测和委派。模型的输出音频用于简短的对话回复，但路由后的任务结果由独立的 TTS 路径播报。这种分离是刻意的工程选择：实时对话模型针对低延时对话优化，而编程任务可能远远超出模型当前轮次的生命周期。第 10 节解释了促成这一拆分的失败模式。</p>
+<h3>2.2 工具使用与编程 Agent</h3>
+<p>工具使用把语言模型变成能够读文件、运行命令、验证修改的 Agent。ReAct 把推理轨迹与动作交错 [5]；Toolformer 表明模型可以学习何时以及如何调用 API [6]。现代编程 Agent 用长工具循环、仓库上下文和测试执行扩展了这一模式。DeepSeek-V3 提供了支持工具调用的强开源模型家族 [7]，本实现使用托管的 DeepSeek Flash 端点承担聚焦执行路由。</p>
+<p>编程 <strong>Harness</strong> 比单一工具循环走得更远。它是一个独立的 Agent 进程，拥有自己的规划、文件编辑、命令执行和验证循环。在 RTA 中，Harness 不是大模型工具循环里的一个函数，而是一个拥有独立上下文和生命周期的子进程。这一区别对延时和取消很重要：语音编排器可以启动一个十分钟的 Harness 运行，同时继续聆听，并在用户说「停」时杀掉整个进程组。</p>
+<h3>2.3 路由、级联与成本感知推理</h3>
+<p>模型路由与级联是服务系统中成熟的思想：把简单请求送给小模型，把困难请求升级到大模型，并用置信度估计来做决定。RTA 把同样的直觉应用在<strong>任务</strong>层面，而不是 token 层面。路由器在以下选项中选择：</p>
+<ul>
+<li>不调用生成式模型的本地规则引擎；</li>
+<li>带工具的大模型，用于普通对话和聚焦修改；</li>
+<li>Harness，用于复杂、多文件、长周期的编程工作。</li>
+</ul>
+<p>路由器本身就是一个低延时决策模型，通过结构化端点查询，而不是自由形式的聊天提示词。这种设计更接近带校准概率的分类器，而不是提示词链。实现会校验响应 schema（choice、confidence、probabilities），并使用显式阈值和兜底路径（第 7 节）。</p>
+<h3>2.4 人机交互与以结果为中心的界面</h3>
+<p>关于混合主动交互和直接操作的研究早已强调：用户关心的是产物的状态，而不是系统的内部步骤。RTA 把这一点具体化到 Agent 上：主显示是被修改的页面或仓库，终端是可观测性表面，语音是环境通知通道。设计遵循三条交互原则：让人保持控制（打断、暂停、取消），让人保持知情（简短进度和完成播报），让人的注意力停留在结果上（产物优先，对话记录其次）。</p>
+<h3>2.5 本文填补的空白</h3>
+<p>文献提供了很强的组件——全双工语音模型、工具使用大模型、编程 Harness 和路由技术——但相对缺少把它们组合成「语音优先、以结果为中心」循环的系统级指导。工程问题是具体的：委派应该发生在哪里？打断应该如何与长时间运行的子进程交互？转写文本什么时候应该改写？Harness 什么时候值得它的成本？结果应该如何播报，才不至于变成朗读 diff？本文用一个可运行系统、显式策略和测试套件回答这些问题。</p>
+<h2>3. 系统总览</h2>
+<h3>3.1 设计原则</h3>
+<p>RTA 围绕四条原则组织。</p>
+<p><strong>P1. 语音是控制平面，不是内容平面。</strong> 语音适合表达意图、调整方向、确认和打断；不适合朗读代码、diff 或长文档。因此系统用语音做控制和短总结，让产物承载详细内容。</p>
+<p><strong>P2. 产物是共享状态。</strong> 页面、文档或仓库才是人和 Agent 共同检查的对象。终端是诊断表面，不是主界面。这条原则促成了原地编辑演示和「看着页面变化」的交互。</p>
+<p><strong>P3. 先生成决策，再生成内容。</strong> 不是每个请求都值得一次生成式调用，也不是每个任务都值得启动 Harness。低延时决策模型选择最便宜且足够的执行路径。本地规则处理明显情况；带工具的大模型处理普通工作；Harness 处理长周期编程。</p>
+<p><strong>P4. 执行时安静，边界处出声。</strong> Agent 在接单时播报一句，执行过程中不逐 token 解说，完成时播报一句简短结果。人在关键节点被通知，而不是被持续打扰。</p>
+<p>这些原则并不独立。P1 让 P4 成为可能；P3 让 P4 的承诺在成本上可承受；P2 让人在 Agent 工作时始终有东西可看。</p>
+<h3>3.2 运行时角色</h3>
+<p>系统有五个运行时角色。</p>
+<ol>
+<li><strong>前台语音模型（云端）。</strong> 全双工语音模型执行流式 ASR、检测轮次、产生简短对话回复，并对需要本地处理的工作发出 <code>session.delegation.created</code> 事件。</li>
+<li><strong>本地编排器（Python 进程）。</strong> 它采集和播放音频，维护打断/暂停/取消状态机，规范化委派，运行改写与路由流水线，把执行分派给工作线程，串行化 WebSocket 事件，并播报结果。</li>
+<li><strong>决策模型（云端）。</strong> 一个低延时结构化决策端点回答两个问题：这段转写是否需要改写？应该由哪一类执行来处理？</li>
+<li><strong>执行引擎。</strong> 本地规则引擎、带本地工具的大模型 API，以及一个或多个 Harness 进程。</li>
+<li><strong>语音输出。</strong> 独立 TTS 路径合成并播放结果；生成令牌用于在打断后使过期音频失效。</li>
+</ol>
+<h3>3.3 控制平面与数据平面</h3>
+<p>把系统分成<strong>控制平面</strong>和<strong>数据平面</strong>是有用的。</p>
+<ul>
+<li><strong>控制平面</strong>承载用户意图和系统决策：音频帧、转写、委派事件、路由决策、进度事件、取消信号和语音提示。</li>
+<li><strong>数据平面</strong>承载实际工作产物：文件内容、命令输出、浏览器渲染页面、diff 和测试结果。</li>
+</ul>
+<p>语音几乎完全属于控制平面，产物属于数据平面。这种分离解释了为什么 RTA 可以只播报一句结果，而终端里保留数千行工具输出：人不需要把数据平面塞进耳朵。</p>
+<h3>3.4 术语</h3>
+<p><strong>委派（Delegation）。</strong> 前台模型发出的 <code>session.delegation.created</code> 事件，表示本地应用应处理某个用户请求。</p>
+<p><strong>静默等待窗口（Settle window）。</strong> 收到委派后的一段静默期（默认 1.0 秒），期间继续合并 ASR 文本，之后再提交。</p>
+<p><strong>打断（Barge-in）。</strong> 系统正在播报时，通过麦克风能量在本地检测到的用户插话。</p>
+<p><strong>Harness。</strong> 独立的编程 Agent 进程，接收提示词，在工作区中运行，并输出进度事件。</p>
+<p><strong>执行会话（Execute session）。</strong> 在一次语音运行中，被所有 <code>execute_with_llm</code> 轮次共享的持久对话对象。</p>
+<p><strong>工作区（Workspace）。</strong> 用户指定的项目目录，作为文件、命令和 Harness 操作的默认 cwd 与上下文边界。</p>
+<h3>3.5 需求</h3>
+<p>表 1 列出指导实现的需求，以及各需求对应的章节。</p>
+<div class="table-caption"><b>表 1.</b> 功能与非功能需求。</div><table>
+<thead>
+<tr>
+<th>编号</th>
+<th>需求</th>
+<th>设计响应</th>
+<th>章节</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>R1</td>
+<td>连续、免手输入</td>
+<td>16 kHz PCM 流式传输；无需按键说话</td>
+<td>4–5</td>
+</tr>
+<tr>
+<td>R2</td>
+<td>任意时刻打断</td>
+<td>本地 RMS 打断；丢弃过期事件</td>
+<td>5.2–5.3</td>
+</tr>
+<tr>
+<td>R3</td>
+<td>暂停与恢复</td>
+<td>全局 <code>R+T</code> 热键或回车；mute/unmute 事件</td>
+<td>5.4</td>
+</tr>
+<tr>
+<td>R4</td>
+<td>语音取消</td>
+<td>短语与正则检测；杀掉进程组</td>
+<td>5.5</td>
+</tr>
+<tr>
+<td>R5</td>
+<td>在任意本地目录工作</td>
+<td>必填工作区；<code>chdir</code>；工具与 Harness cwd</td>
+<td>9</td>
+</tr>
+<tr>
+<td>R6</td>
+<td>多种执行后端</td>
+<td>本地规则、LLM API、可插拔 Harness</td>
+<td>7–8</td>
+</tr>
+<tr>
+<td>R7</td>
+<td>低延时、成本感知路由</td>
+<td>结构化决策模型；阈值；兜底</td>
+<td>6–7</td>
+</tr>
+<tr>
+<td>R8</td>
+<td>播报结果且不阻塞音频</td>
+<td>独立 TTS；生成令牌；文本清洗</td>
+<td>10</td>
+</tr>
+<tr>
+<td>R9</td>
+<td>重复事件下保持可靠</td>
+<td>活动任务合并；6 秒幂等缓存</td>
+<td>11</td>
+</tr>
+<tr>
+<td>R10</td>
+<td>可观测、可测试</td>
+<td>终端轨迹；110 个测试</td>
+<td>11, 13–14</td>
+</tr>
+</tbody></table>
+<h2>4. 实时音频与会话层</h2>
+<h3>4.1 平台与音频契约</h3>
+<p>当前实现面向 macOS。它使用 <code>ffmpeg</code> 的 <code>avfoundation</code> 输入设备采集麦克风，使用 <code>ffplay</code> 播放音频。音频契约固定且刻意保持简单：</p>
+<p>整体组成见图 1；本节余下部分深入音频层。</p>
+<figure class="fig-arch">
+<img src="figures/fig1-architecture.svg" alt="RTA 架构：人、云端语音模型、本地编排器、执行引擎、产物与语音输出">
+<figcaption><b>图 1.</b> RTA 架构。云端语音模型执行 ASR 与轮次委派；本地编排器负责打断、路由、执行和播报。人直接与产物交互，语音承载控制信息和结果信息。实线箭头表示控制/数据流；橙色虚线表示合成语音；灰色虚线表示网络边界。</figcaption>
+</figure><div class="table-caption"><b>表 2.</b> 音频契约。</div><table>
+<thead>
+<tr>
+<th>方向</th>
+<th>采样率</th>
+<th>格式</th>
+<th>帧</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>输入</td>
+<td>16 kHz</td>
+<td>16-bit PCM，单声道</td>
+<td>20 ms = 640 字节</td>
+<td><code>ffmpeg -f avfoundation -i :default</code></td>
+</tr>
+<tr>
+<td>输出（前台语音）</td>
+<td>24 kHz</td>
+<td>16-bit PCM，单声道</td>
+<td>流式</td>
+<td><code>session.output_audio.delta</code> 送至 <code>ffplay</code></td>
+</tr>
+<tr>
+<td>输出（TTS）</td>
+<td>文件</td>
+<td>WAV/MP3</td>
+<td>整段语句</td>
+<td>Qwen3-TTS 或 macOS <code>say</code></td>
+</tr>
+</tbody></table>
+<p>输入帧大小由下式给出：</p>
+<div class="equation"><i>B</i><sub>frame</sub> = 16,000 × 2 × 20 / 1,000 = 640 字节。<span class="eqno">(1)</span></div><p>音频能量用有符号 16-bit 采样的归一化 RMS 度量：</p>
+<div class="equation">RMS(<i>t</i>) = sqrt( (1/<i>N</i>) Σ<sub><i>i</i>=1</sub><sup><i>N</i></sup> (<i>s</i><sub><i>i</i></sub> / 32768)<sup>2</sup> )。<span class="eqno">(2)</span></div><p>RMS 值位于 <code>[0, 1]</code>，用于打断检测（第 5.2 节），也用于在把解码后的音频增量送入播放器之前判断它是否可听。</p>
+<h3>4.2 会话配置</h3>
+<p>打开到实时端点的 WebSocket 后，客户端发送 <code>session.update</code> 事件：</p>
+<pre><code class="language-json">{
+  &quot;type&quot;: &quot;session.update&quot;,
+  &quot;event_id&quot;: &quot;&lt;uuid&gt;&quot;,
+  &quot;session&quot;: {
+    &quot;model&quot;: &quot;qwen-audio-4.0-realtime-preview&quot;,
+    &quot;modalities&quot;: [&quot;text&quot;, &quot;audio&quot;],
+    &quot;turn_detection&quot;: {&quot;type&quot;: &quot;duplex&quot;},
+    &quot;delegation&quot;: {&quot;type&quot;: &quot;client&quot;},
+    &quot;voice&quot;: &quot;qingyou&quot;,
+    &quot;instructions&quot;: &quot;&lt;front-model instructions&gt;&quot;
+  }
+}
+</code></pre>
+<p>URL 通过查询参数携带服务入口模型（<code>model=qwen-audio-3.1-live</code>），而 <code>session.model</code> 选择前台模型。<code>turn_detection=duplex</code> 启用边说边听。<code>delegation=client</code> 让前台模型发出委派事件，而不是自己尝试执行长任务。客户端等待 <code>session.updated</code>，超时为 15 秒；<code>error</code> 或 <code>session.closed</code> 事件会中止启动。</p>
+<p>语音前端通过指令配置分工。生产提示词的中文含义是：简单问候、感谢和自我介绍直接回答；时间/日期查询、搜索、分析、翻译、写作、文件操作和代码修改必须委派；委派前说一句简短说明；委派后保持安静；不要重复同一委派；用户说「取消」「停止」时也要委派。完整提示词见附录 C.1。</p>
+<h3>4.3 事件协议</h3>
+<p>表 3 列出编排器使用的核心事件。事件名是 Qwen-Audio-Live 专有的，但其角色可以推广到其他实时语音 API。</p>
+<div class="table-caption"><b>表 3.</b> 核心实时会话事件。</div><table>
+<thead>
+<tr>
+<th>方向</th>
+<th>事件</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>客户端 → 服务端</td>
+<td><code>session.update</code></td>
+<td>配置模型、音色、全双工轮次检测、客户端委派</td>
+</tr>
+<tr>
+<td>客户端 → 服务端</td>
+<td><code>session.input_audio.append</code></td>
+<td>流式发送 base64 编码的 20 ms PCM 帧</td>
+</tr>
+<tr>
+<td>客户端 → 服务端</td>
+<td><code>session.input_audio.mute</code> / <code>unmute</code></td>
+<td>暂停或恢复麦克风流</td>
+</tr>
+<tr>
+<td>客户端 → 服务端</td>
+<td><code>session.commentary.append</code></td>
+<td>把路由结果作为可播报上下文回填前台</td>
+</tr>
+<tr>
+<td>客户端 → 服务端</td>
+<td><code>session.thinking.append</code></td>
+<td>向前台发送简短进度提示</td>
+</tr>
+<tr>
+<td>客户端 → 服务端</td>
+<td><code>session.close</code></td>
+<td>结束会话并获取计费信息</td>
+</tr>
+<tr>
+<td>服务端 → 客户端</td>
+<td><code>session.input_transcript.delta</code></td>
+<td>流式用户转写</td>
+</tr>
+<tr>
+<td>服务端 → 客户端</td>
+<td><code>session.output_transcript.delta</code></td>
+<td>前台文本输出</td>
+</tr>
+<tr>
+<td>服务端 → 客户端</td>
+<td><code>session.output_audio.delta</code></td>
+<td>前台 24 kHz PCM 音频</td>
+</tr>
+<tr>
+<td>服务端 → 客户端</td>
+<td><code>session.delegation.created</code></td>
+<td>携带结构化参数与上下文的任务委派</td>
+</tr>
+<tr>
+<td>服务端 → 客户端</td>
+<td><code>session.usage.updated</code> / <code>session.closed</code></td>
+<td>计费秒数与关闭</td>
+</tr>
+<tr>
+<td>服务端 → 客户端</td>
+<td><code>error</code></td>
+<td>协议或配置错误</td>
+</tr>
+</tbody></table>
+<p>委派任务由一个防御式解析器从 <code>session.delegation.created</code> 中提取。它接受 <code>delegation_id</code> 或 <code>task_id</code>，读取 <code>summary</code>、<code>arguments</code>（字符串或对象）和 <code>context.messages</code>，并优先使用<strong>用户自己的 ASR 原话</strong>，而不是前台模型的摘要。这个偏好很重要：前台模型可能把「介绍一下你自己」改写成「准备一段自我介绍」，后者看起来像生成任务，可能改变路由决策。回退顺序是：<code>context.messages</code> 中最后一条用户消息，然后是 <code>arguments.request/text/query/task/input</code>，然后是 <code>summary</code>，最后是 <code>context.summary</code>。提取出的文本会做空白归一化；空任务被拒绝。</p>
+<p>为去重，每个任务用一个对标点和空白不敏感的归一化键：</p>
+<div class="equation"><i>key</i>(<i>x</i>) = lower(remove-punctuation-and-space(<i>x</i>))。<span class="eqno">(3)</span></div><p>任务管理器用这个键合并重复委派（第 11.1 节）。</p>
+<h3>4.4 线程模型与单写者规则</h3>
+<p>实时音频无法容忍音频线程上的慢网络调用。因此实现使用少量明确定义的执行上下文：</p>
+<ul>
+<li><strong>主循环。</strong> 发送麦克风帧、接收服务端事件；执行本地打断检测；排空 outbox；管理静默等待计时器和 ASR 兜底；处理暂停/恢复命令。</li>
+<li><strong>工作线程池。</strong> 默认 <code>max_workers=2</code> 的 <code>ThreadPoolExecutor</code> 运行路由、大模型工具循环和 Harness 子进程。结果与进度写入 <code>Outbox</code>。</li>
+<li><strong>TTS 路径。</strong> 结果语音在产生结果的工作线程中合成和播放（取消提示等异步通知则由守护线程处理）。播放是子进程，可以立即终止。</li>
+<li><strong>Harness 子进程。</strong> Harness 在自己的进程组中运行；stdout 和 stderr 由专门的线程读取。</li>
+<li><strong>音频子进程。</strong> <code>ffmpeg</code> 采集麦克风音频；<code>ffplay</code> 播前台语音或 TTS 音频。</li>
+</ul>
+<p>单写者规则很重要：工作线程从不直接写 WebSocket。它们把事件放入 <code>Outbox</code>，主循环排空 outbox 并发送所有事件。主循环自己的音频和控制事件也只由主循环发送。这避免了多线程交错写入。</p>
+<h3>4.5 麦克风采集与背压</h3>
+<p><code>Mic</code> 以如下命令启动 <code>ffmpeg</code>：</p>
+<pre><code class="language-text">ffmpeg -hide_banner -loglevel error -nostdin \
+  -f avfoundation -i &quot;:default&quot; \
+  -ar 16000 -ac 1 -f s16le -
+</code></pre>
+<p>读取线程缓冲原始管道字节，直到凑满 640 字节的一帧，然后把帧放入有界队列（<code>maxsize=100</code>，约两秒）。队列满时，先丢弃最旧的帧再插入新帧。这是刻意的背压策略：当消费者短暂变慢时，丢弃过期音频比累积无界延时更好。<code>wait_ready</code> 最多等待 4 秒以获得首帧；如果 <code>ffmpeg</code> 提前退出，累积的 stderr 会连同麦克风权限提示一起呈现。</p>
+<p><code>FileMic</code> 类以实时速度回放 16 kHz PCM 文件，并追加三秒静音。它支持无麦克风的端到端测试，用于 <code>--replay</code> 模式。<code>--replay</code> 路径还会禁用交互热键，并在回放结束后等待六秒静默，再决定退出。</p>
+<h3>4.6 播放与「正在说话」状态</h3>
+<p>前台播放器（<code>Player</code>）通过 stdin 把 PCM 流送入 <code>ffplay</code>。如果进程退出或管道断裂，它会重启并重试一次。<code>speaking()</code> 不是服务端状态，而是本地启发式：如果最近 0.6 秒内送入过有意义的音频，就认为播放器正在说话。<code>finish()</code> 关闭 stdin，让 <code>ffplay</code> 排空缓冲；<code>stop()</code> 立即终止进程。TTS 播放器（<code>TtsPlayer</code>）使用另一套机制：合成完整文件，用 <code>ffplay</code> 或 <code>afplay</code> 播放，并用生成计数器在打断后使过期合成失效。</p>
+<h3>4.7 端点与密钥解析</h3>
+<p>系统支持两类端点：共享 MaaS 入口（<code>maas.qianwenaiapi.com</code>）和工作区专属阿里云端点（<code>{workspace}.{region}.maas.aliyuncs.com</code>）。命令行参数可以覆盖 base URL 和完整 WebSocket URL。实时 URL 如果缺少 <code>model=</code> 查询参数，会自动补上。</p>
+<p>API 密钥按固定顺序解析：显式 <code>--key-file</code>，然后 <code>ALIYUN_API_KEY</code>，然后 <code>DASHSCOPE_API_KEY</code>，然后候选 <code>.apikey</code> 文件（包括 <code>RT_AGENT_KEY_FILE</code> 覆盖）。DeepSeek 密钥从 <code>DEEPSEEK_API_KEY</code> 或 <code>--deepseek-key-file</code> 解析；执行路由和 Harness 共用同一把密钥。自检输出中密钥会被掩码。Harness 不会继承另一个正在运行的 DeepSeek Harness Web 或 TUI 进程的凭证；密钥必须在启动 <code>rt_agent.py</code> 的同一个 shell 中导出。</p>
+<h2>5. 轮次管理、打断与取消</h2>
+<h3>5.1 从委派到完整语句</h3>
+<p>收到委派事件后并不会立即提交。前台模型可能在一句话中间发出委派，用户也可能短暂停顿后继续说。因此编排器会先持有委派，等待用户安静 <code>--input-settle</code> 秒（默认 1.0 秒）。在这个窗口内，收到的 <code>session.input_transcript.delta</code> 事件会持续累积。短暂停顿不会切断任务；最终提交使用完整的累积转写。同一轮的重复委派不会不断推迟截止时间。</p>
+<p>有两种情况特殊处理。取消短语立即提交，因为用户说「停」不应该还要等一秒才生效。显式 Harness 请求仍然等待静默窗口，但提交后会绕过决策模型，确定性地路由（第 7.5 节）。</p>
+<h3>5.2 本地打断</h3>
+<p>前台语音模型没有暴露可靠的服务端 <code>response.cancel</code> 事件。因此 RTA 在本地实现打断。当前台播放器或 TTS 播放器正在发声时，每个采集帧都会被检查：</p>
+<div class="equation"><i>L</i><sub><i>t</i></sub> = RMS(<i>f</i><sub><i>t</i></sub>) &gt; τ, &nbsp; τ = 0.12, &nbsp; 且 &nbsp; <i>L</i><sub><i>t</i>-3</sub> ∧ <i>L</i><sub><i>t</i>-2</sub> ∧ <i>L</i><sub><i>t</i>-1</sub> ∧ <i>L</i><sub><i>t</i></sub>。<span class="eqno">(4)</span></div><p>四帧要求大约对应 80 毫秒语音。连续四帧可以避免咳嗽、键盘声或单个响亮瞬态误触发。条件成立时，从主循环视角看，<code>interrupt()</code> 原子地执行五个动作：</p>
+<ol>
+<li><code>player.stop()</code> 终止前台 <code>ffplay</code> 进程并丢弃缓冲音频。</li>
+<li><code>tts.stop()</code> 终止任何 TTS 播放，并通过生成计数器使在途合成失效。</li>
+<li>状态变为 <code>muted</code>；旧回复后续的 <code>session.output_audio.delta</code> 和 <code>session.output_transcript.delta</code> 事件被丢弃。</li>
+<li><code>user_turn</code> 重置为 false；系统等待用户确实开始新一轮的证据。</li>
+<li>主循环打印打断提示并清理瞬态计数器。</li>
+</ol>
+<p>这是刻意的本地实现。它保证旧声音立即停止，且被打断回复的剩余部分不会稍后泄漏出来。它<strong>不</strong>取消服务端的生成；服务端可能把这一轮生成完并计费。这是协议限制，不是实现偷懒。未来支持服务端取消的语音提供方可以弥补这一差距。</p>
+<h3>5.3 打断后的重新激活</h3>
+<p>打断之后，系统必须决定前台模型何时可以再次说话。朴素的规则（「一秒后取消静音」）要么切断用户的新请求，要么让过期回复继续。RTA 使用四个条件：</p>
+<ul>
+<li>没有活动中的路由任务（<code>pending_count() == 0</code>）；</li>
+<li>TTS 播放器没有在说话；</li>
+<li>用户自打断以来产生了转写增量（<code>user_turn == true</code>）；</li>
+<li>旧音频流已经安静至少 0.8 秒。</li>
+</ul>
+<p>四个条件同时成立时，清除 muted 标志。单独的 <code>assistant_allowed()</code> 检查会在送入任何音频或打印任何助手转写之前运行；它只在增量可听时更新 <code>last_output</code>。这可以防止静音或过期增量重置静默计时器。</p>
+<p>重新激活逻辑之所以微妙，是因为涉及两个时钟：服务端的流时钟和用户的轮次时钟。实现在记录当前增量<strong>之前</strong>检查静默间隔，因此一个在所需静默间隔之后到达的新回复，不会被自己的更新吞掉。</p>
+<h3>5.4 暂停与恢复</h3>
+<p>麦克风可以暂停而不结束会话。全局 <code>R+T</code> 组合键由 <code>pynput</code> 实现，会把切换命令放入队列；如果 <code>pynput</code> 不可用或缺少 macOS 辅助功能权限，在终端按回车可以执行同样的切换。暂停时，客户端发送 <code>session.input_audio.mute</code>；恢复时，它排空本地帧队列并发送 <code>session.input_audio.unmute</code>。如果恢复时前台播放器或 TTS 仍在说话，恢复路径会调用 <code>interrupt()</code>，以免用户在准备说话时听到过期的半句话。</p>
+<p>热键实现跟踪按下的键，只在集合恰好为 <code>{r, t}</code> 时触发，并在两个键都释放后重新武装。这避免了按键重复造成的洪泛。终端回车兜底很重要：macOS 麦克风权限很常见，但全局热键所需的辅助功能/输入监控权限很容易被忽略。</p>
+<h3>5.5 语音取消</h3>
+<p>取消由保守的短语匹配器检测，而不是交给语言模型。短语集合包含英文形式（如 &quot;cancel&quot;、&quot;stop&quot;、&quot;stop it&quot;、&quot;never mind&quot;）以及对应的中文形式（「取消」「停止」「别做了」「算了」）。正则也接受带礼貌前缀和宾语的简短变体（例如「取消当前任务」）。只有当整个归一化语句匹配取消模式时才触发；像「停止按钮为什么没反应」这样的正常任务不会被当作取消。</p>
+<p>识别到取消后，<code>TaskManager.cancel_all()</code> 执行以下链路：</p>
+<pre><code class="language-text">cancel_all()
+  → 停止 TTS
+  → 设置每个任务的 cancel_event
+  → Router.cancel_active()
+      → HarnessRunner.cancel_active()
+      → LocalTools.cancel_active()
+  → 向进程组发送 SIGTERM；3 秒后 SIGKILL
+  → 播报「已停止当前任务。」
+</code></pre>
+<p>3 秒内的重复取消命令会被去抖。如果没有活动任务，系统会如实说明，而不是假装取消。取消一个由 ASR 兜底产生的合成任务时，会跳过向前台的旁白回填（避免委派循环），但仍然播报取消提示。</p>
+<h3>5.6 ASR 兜底</h3>
+<p>前台模型并不保证会委派每一个可执行请求。它可能简短回答、误解轮次边界，或者干脆保持沉默。为了避免丢失用户请求，编排器维护自己的 ASR 缓冲。如果以下条件同时成立并持续 1.8 秒，它就直接路由缓冲的 ASR 文本：</p>
+<ul>
+<li>没有待处理的委派；</li>
+<li>ASR 缓冲非空且尚未被路由；</li>
+<li>最近没有收到委派；</li>
+<li>最近没有收到助手文本；</li>
+<li>自用户上一轮以来助手没有说过话。</li>
+</ul>
+<p>兜底会创建一个带有 <code>asr_</code> 标识的合成 <code>Delegation</code>，并带有一个抑制向前台回填旁白的标志。这个抑制很重要：把结果回填给前台可能导致前台模型再次委派同一任务。如果合成任务之后不久又收到同一归一化文本的真实委派，任务管理器会识别为重复并忽略。</p>
+<h3>5.7 回声与扬声器反馈</h3>
+<p>使用外放扬声器的全双工系统会听到自己的输出。麦克风可能把 Agent 的语音转写成用户输入，形成自问自答循环。实现没有尝试声学回声消除；它记录这个问题，并给出三种实用缓解方式：戴耳机、在 Agent 说话时暂停麦克风，或关闭打断。也可以提高打断阈值。这是笔记本单机方案的诚实局限，也是未来工作的自然目标（第 16 节）。</p>
+<h3>5.8 主循环算法</h3>
+<p>算法 1 概括主循环。关键不变量是：网络 I/O、工作线程完成通知和定时提交都由一个线程处理，而长时间运行的工作在别处。</p>
+<div class="algorithm">
+<div class="alg-title"><b>算法 1.</b> 实时主循环（简化）。</div>
+<pre>loop:
+    排空 outbox；通过 WebSocket 发送每个排队事件
+    如果收到 direct_wait 事件：取消前台静音；继续
+    处理暂停/恢复命令
+    如果正在录音:
+        取两帧:
+            frame = mic.get()
+            如果 frame 为空: 跳出
+            发送 input_audio.append(frame)
+            如果启用打断且（播放器或 TTS 正在说话）
+               且 RMS(frame) &gt; 0.12:
+                loud_frames += 1
+                如果 loud_frames &gt;= 4: interrupt(); 跳出
+            否则: loud_frames = 0
+    最多处理八个服务端事件:
+        处理输出音频/转写、输入转写、委派、
+               计费、关闭和错误
+    如果有待处理委派且用户已安静 &gt;= 1.0 秒:
+        把累积转写作为一个任务提交
+    如果没有委派被路由且 ASR 缓冲已过期 1.8 秒:
+        提交一个合成的 ASR 委派
+    检测麦克风死亡或回放结束
+    关闭空闲转写行；结束空闲播放</pre>
+</div><h3>5.9 时序摘要</h3>
+<div class="table-caption"><b>表 4.</b> 轮次管理与打断常量。</div><table>
+<thead>
+<tr>
+<th>常量</th>
+<th>默认值</th>
+<th>目的</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>输入静默等待</td>
+<td>1.0 秒</td>
+<td>把短暂停顿合并为一次语句</td>
+</tr>
+<tr>
+<td>打断 RMS 阈值</td>
+<td>0.12</td>
+<td>在播放中检测用户语音</td>
+</tr>
+<tr>
+<td>打断帧数</td>
+<td>4 × 20 毫秒</td>
+<td>约 80 毫秒连续语音</td>
+</tr>
+<tr>
+<td>播放「正在说话」窗口</td>
+<td>0.6 秒</td>
+<td>最近可听输出的本地启发式</td>
+</tr>
+<tr>
+<td>重新激活静默间隔</td>
+<td>0.8 秒</td>
+<td>避免恢复被打断的流</td>
+</tr>
+<tr>
+<td>ASR 兜底延时</td>
+<td>1.8 秒</td>
+<td>路由前台未委派的一轮</td>
+</tr>
+<tr>
+<td>取消去抖</td>
+<td>3.0 秒</td>
+<td>忽略重复停止命令</td>
+</tr>
+<tr>
+<td>重复委派窗口</td>
+<td>6.0 秒</td>
+<td>复用已完成结果</td>
+</tr>
+<tr>
+<td>委派重复键</td>
+<td>归一化文本</td>
+<td>对标点和空白不敏感</td>
+</tr>
+</tbody></table>
+<h2>6. 选择性改写</h2>
+<h3>6.1 为什么转写不是提示词</h3>
+<p>口语是为对话优化的，不是为编程模型优化的。转写可能包含填充词（「嗯」「那个」）、重复、自我纠正、模糊指代（「昨天那个东西」），以及说话人认为显而易见、却未说出口的约束。直接把它交给执行模型，可能丢失需求，或者产生一个看似合理但错误的解释。</p>
+<p>然而，对每段转写都改写，会给每一轮增加一次模型调用，并引入新的失败模式：改写器可能改变用户意图。因此 RTA 让改写是<strong>选择性的</strong>。决策模型先估计需要改写的概率，只有概率超过阈值时才调用改写模型。</p>
+<h3>6.2 改写门控</h3>
+<p>设 <i>x</i> 为 ASR 转写，<i>P</i>(rewrite | <i>x</i>) 为决策模型的估计。当且仅当</p>
+<div class="equation"><i>P</i>(rewrite | <i>x</i>) ≥ 0.8<span class="eqno">(5)</span></div><p>时调用改写模型。</p>
+<p>该概率来自与路由相同的 <code>/systemone</code> 端点，但问题类型为 <code>noul</code>。决策指令的含义是：当转写高度口语化、重复多、指代不清、结构混乱或缺少明显约束时改写；当它已经清楚、简洁时不要改写；宁可少改写，也不要过度改写。</p>
+<p>门控打开后，改写模型是 <code>qwen3.7-flash</code>，关闭 thinking，temperature 0.2，最多 256 token。输出会经过清洗：去掉开头标签（如「改写后：」「输出：」）、包裹的代码围栏或成对引号；被截断的输出会报错并回退原文。原文和改写结果都会打印到 trace。</p>
+<h3>6.3 改写提示词要求</h3>
+<p>改写系统提示词有五条明确要求，译文如下：</p>
+<ol>
+<li>只做表达层面的整理；保留说话人的人称和视角。不要把话语改写成第三人称摘要或任务拆解。</li>
+<li>保留全部意图、约束、时间、地点、数量、对象、交付物、截止时间、格式要求，以及目的或背景。不要新增用户没有说过的需求或偏好，也不要回答输入中的问题。</li>
+<li>只删除填充词、口头禅、重复、寒暄、跑题，以及「请帮我」「作为 AI」这类元话语。补全明显指代，使「那个东西」或「上次讨论的内容」可以被理解。</li>
+<li>用户的每一项要求都必须在输出中出现；不要合并或遗漏。信息很多时，一小段文字是可以接受的。疑问句保持疑问语气，不要改写成「确认是否 X」。</li>
+<li>只输出改写后的提示词：不要解释、前缀、后缀、引号、Markdown 围栏或项目符号列表，除非原文本身就是多步骤任务。</li>
+</ol>
+<p>提示词包含三个风格示例：一段絮叨的报告请求、一个试探性的方案问题、一个多步骤 CSV 脚本请求。这些示例不会被复制到输出中，只用于展示期望的压缩与保留行为。</p>
+<h3>6.4 输出清洗</h3>
+<p><code>clean_output()</code> 处理模型给答案加装饰的常见方式：</p>
+<ul>
+<li>如果整个输出被三重反引号包裹，去掉围栏；</li>
+<li>去掉开头标签，如「改写后：」或「结果：」；</li>
+<li>去掉一对匹配的引号；</li>
+<li>合并多余空行和行尾空格。</li>
+</ul>
+<p>如果模型的 <code>finish_reason</code> 是 <code>length</code>，改写会被拒绝，而不是截断使用；不完整的改写比原文更糟。如果清洗后结果为空，改写同样被拒绝。两种情况都会让路由器继续使用原文，并在 trace 中记录失败。</p>
+<h3>6.5 与路由的顺序</h3>
+<p>改写门控在决策模型之前运行，明显的本地回复除外。如果问候或时间查询命中本地规则引擎，路由器立即返回，同时跳过改写决策和路由决策。这是显著的延时与成本优化：一句简单的「你好」永远不会到达生成式模型。</p>
+<p>如果改写门控被跳过（概率低于阈值），路由使用原文。如果门控打开且改写成功，路由使用改写文本。显式 Harness 检测同时作用于原文和改写文本，因此用户的「用 Harness」指令不会因为改写而丢失。</p>
+<h3>6.6 示例</h3>
+<div class="table-caption"><b>表 5.</b> 改写示例。</div><table>
+<thead>
+<tr>
+<th>原始转写</th>
+<th>是否改写</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>「那个，我昨天说的那个报告，能不能今天下班前给我？」</td>
+<td>是</td>
+<td>「请提供昨天提到的报告，并在今天下班前交付。」</td>
+</tr>
+<tr>
+<td>「把订阅页面的默认套餐改成专业版。」</td>
+<td>否（<i>P</i> = 0.00）</td>
+<td>使用原文</td>
+</tr>
+<tr>
+<td>「所以……我们之前定好的方案，是不是还得再改一版？」</td>
+<td>是</td>
+<td>「我们之前定好的方案是否还需要再改一版？」</td>
+</tr>
+</tbody></table>
+<p>第二行来自 30 秒演示的终端 trace。改写概率为 0.00，低于 0.80 阈值，因此原文直接进入路由。这是预期行为：清晰的命令式语句不应该产生一次改写调用。</p>
+<h2>7. 决策路由</h2>
+<h3>7.1 结构化决策端点</h3>
+<p>路由由低延时决策模型完成，通过结构化 <code>/systemone</code> 端点暴露。路由请求如下：</p>
+<pre><code class="language-json">{
+  &quot;model&quot;: &quot;decision-model&quot;,
+  &quot;state&quot;: &quot;&lt;text&gt;&quot;,
+  &quot;questions&quot;: {
+    &quot;decision&quot;: {
+      &quot;type&quot;: &quot;choice&quot;,
+      &quot;instructions&quot;: &quot;&lt;routing instructions&gt;&quot;,
+      &quot;criteria&quot;: {
+        &quot;direct_reply&quot;: &quot;&lt;criteria&gt;&quot;,
+        &quot;execute_with_llm&quot;: &quot;&lt;criteria&gt;&quot;,
+        &quot;execute_with_harness&quot;: &quot;&lt;criteria&gt;&quot;
+      }
+    }
+  }
+}
+</code></pre>
+<p>响应包含 <code>answers.decision</code> 对象，其中有 <code>choice</code>、<code>confidence</code>，以及覆盖三种模式的 <code>probabilities</code> 映射。解析器强制校验 schema：</p>
+<ul>
+<li><code>choice</code> 必须是 <code>direct_reply</code>、<code>execute_with_llm</code>、<code>execute_with_harness</code> 之一；</li>
+<li><code>probabilities</code> 必须恰好包含这三个键，且和在 1e-3 误差内为 1；</li>
+<li><code>confidence</code> 必须是 <code>[0, 1]</code> 内的数字。</li>
+</ul>
+<p>路由器使用 <code>choice</code> 作为决策。概率向量会被校验并保留以供检查，但不会被重新归一化，也不会被用于第二次 argmax；那样做会悄悄覆盖一个已校准的分类器。置信度只用于一条特定策略：如果 Harness 路由的置信度低于 <code>--harness-min-confidence</code>（默认 0.5），就降级为 <code>execute_with_llm</code>。</p>
+<h3>7.2 路由定义</h3>
+<p>三条路由由提示词中的判据定义。表 6 对其进行概括。</p>
+<div class="table-caption"><b>表 6.</b> 路由类别。</div><table>
+<thead>
+<tr>
+<th>路由</th>
+<th>预期用途</th>
+<th>执行方式</th>
+<th>相对成本/延时</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>direct_reply</code></td>
+<td>问候、感谢、身份、时间/日期；不需要模型或工具</td>
+<td>本地规则引擎</td>
+<td>最低；近乎即时</td>
+</tr>
+<tr>
+<td><code>execute_with_llm</code></td>
+<td>对话、解释、翻译、写作、分析、文件读写、命令、聚焦修改</td>
+<td>关闭 thinking 的 DeepSeek Flash + 本地工具</td>
+<td>中等；数秒</td>
+</tr>
+<tr>
+<td><code>execute_with_harness</code></td>
+<td>新复杂模块、多文件重构、迁移、端到端排查、预计超过 50 个工具步骤、显式 Harness 请求</td>
+<td><code>dsh --profile headless</code> 或其他 Harness CLI</td>
+<td>最高；数十秒到数分钟</td>
+</tr>
+</tbody></table>
+<p>路由指令明确写道：「优先选择更轻的路径；不要仅仅因为输入长、听起来复杂或听起来重要就升级到 Harness。」这句话既是分类指令，也是成本控制机制。没有它，决策模型会倾向于过度选择能力最强的后端。</p>
+<h3>7.3 本地直答</h3>
+<p>本地规则引擎处理问候、近况、感谢、告别、确认、道歉、身份问题、称赞、时间和日期。它会去掉礼貌前缀（「请」「能不能」「帮我」），并在匹配前归一化标点和空白。时间和日期响应使用可注入的时钟，使测试具有确定性。回复从小的短语集合中随机选择，以避免重复。</p>
+<p>直答有两层：</p>
+<ol>
+<li><strong>决策前的本地规则。</strong> 明显的问候或时间查询在改写门控和决策模型之前返回，不产生任何生成式调用。</li>
+<li><strong>决策后的本地规则。</strong> 如果决策模型返回 <code>direct_reply</code>，但本地没有规则匹配，路由器返回特殊的 <code>direct_wait</code> 结果：不调用大模型、不合成 TTS、不回填旁白。编排器取消前台静音，让前台模型用自己的原始语音回答这一轮。这同时避免了两类糟糕体验：硬编一句「我不知道」，以及同一答案被播报两次。</li>
+</ol>
+<p>第二层是「围绕整个系统设计，而不是围绕单个组件设计」的好例子。决策模型可以说「这是直答」，但不要求本地规则覆盖所有可能的直答。兜底不是一次更差的模型调用，而是前台语音本身。</p>
+<h3>7.4 失败兜底</h3>
+<p>路由层必须假设依赖会失败。表 7 列出兜底链。</p>
+<div class="table-caption"><b>表 7.</b> 路由兜底与升级。</div><table>
+<thead>
+<tr>
+<th>条件</th>
+<th>行为</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>决策端点错误</td>
+<td>回退到 <code>execute_with_llm</code>，置信度为 0</td>
+</tr>
+<tr>
+<td>Harness 被禁用（<code>--no-harness-enabled</code>）</td>
+<td><code>execute_with_harness</code> 降级为 <code>execute_with_llm</code>；元数据记录 <code>harness_disabled</code></td>
+</tr>
+<tr>
+<td>Harness 被选中但置信度 &lt; 0.5</td>
+<td>降级为 <code>execute_with_llm</code>；元数据记录 <code>harness_fallback=low_confidence</code></td>
+</tr>
+<tr>
+<td>显式 Harness 请求但后端被禁用</td>
+<td>使用 <code>execute_with_llm</code>；标记 <code>harness_disabled</code></td>
+</tr>
+<tr>
+<td><code>execute_with_llm</code> 用完 50 个工具步骤</td>
+<td>升级到 Harness，并提示检查部分修改</td>
+</tr>
+<tr>
+<td>工具循环升级被禁用或 Harness 不可用</td>
+<td>抛出 <code>ToolLoopExhausted</code></td>
+</tr>
+</tbody></table>
+<p>升级路径刻意不是重试。Harness 收到的提示词会说：聚焦执行器已经尝试过任务，但用完了步骤；请先检查工作区中的部分修改，再继续。这避免了重复劳动，也降低了冲突编辑的风险。</p>
+<h3>7.5 显式 Harness 意图</h3>
+<p>有些用户明确知道自己要用 Harness。正则识别「用 Harness」「使用 dsh」「交给执行代理」「通过 Harness 运行」以及对应的中文表达。如果短语出现在原文或改写文本中，路由器绕过决策模型，立即选择 Harness。如果 Harness 被禁用，同一请求会回退到 <code>execute_with_llm</code>，并在 trace 中给出清晰说明。</p>
+<p>正则是刻意保守的。它要求 Harness/dsh/执行代理名词出现在 use/run/hand-off 动词附近，并且不会对「什么是 Harness？」这样的问题触发。协议测试因此包含正例和反例。</p>
+<h3>7.6 路由算法</h3>
+<p>算法 2 概括路由逻辑。</p>
+<div class="algorithm">
+<div class="alg-title"><b>算法 2.</b> 路由一段委派转写。</div>
+<pre>route(text):
+    如果 text 为空: 报错
+    如果 is_cancel(text): 返回 cancel<pre><code>early = local_rule(text)
+如果 early 不为空:
+    记录历史；返回 direct_reply(early)
+
+text2 = text
+如果启用改写器:
+    p = decision.rewrite_probability(text)
+    如果 p &amp;gt;= 0.8:
+        try: text2 = rewriter.rewrite(text)
+        except: 保留原文
+
+如果 is_harness_request(text) 或 is_harness_request(text2):
+    如果启用 Harness: 返回 run_harness(text2)
+    否则: 返回 run_execute(text2, 标记 harness_disabled)
+
+try:
+    decision = decision.decide(text2)
+except:
+    decision = execute_with_llm（置信度 0）
+
+如果 decision.choice == direct_reply:
+    local = local_rule(original) 或 local_rule(text2)
+    如果 local: 返回 direct_reply(local)
+    否则: 返回 direct_wait
+
+如果 decision.choice == execute_with_llm:
+    播报；返回 run_execute(text2)
+
+如果 decision.choice == execute_with_harness:
+    如果 Harness 未启用或置信度 &amp;lt; 0.5:
+        播报；返回 run_execute(text2)，附带兜底元数据
+    播报；返回 run_harness(text2)&lt;/pre&gt;
+</code></pre>
+</div><h3>7.7 为什么不让一个模型包办一切？</h3>
+<p>一个带工具的单一前沿模型原则上可以回答问候、写代码、执行长任务。但在实践中，让一个模型包办一切对语音系统是不好的设计：</p>
+<ul>
+<li><strong>延时。</strong> 长推理模型对「现在几点」和一行修改都太慢。</li>
+<li><strong>成本。</strong> Harness 级模型对于小模型一次工具调用就能完成的任务来说过于昂贵。</li>
+<li><strong>自主性。</strong> Harness 可能采取很多动作；用它做单文件修改会增加意外编辑的概率。</li>
+<li><strong>可靠性。</strong> 不同后端以不同方式失败；带兜底的路由器比单一路径更稳健。</li>
+</ul>
+<p>决策模型是把昂贵路径留给真正需要它的任务的机制。代价是路由器本身可能出错。第 16 节把校准与评估列为未来工作。</p>
+<figure class="fig-medium">
+<img src="figures/fig2-routing-log.jpg" alt="终端路由日志：改写概率、决策置信度与播报提示">
+<figcaption><b>图 2.</b> 来自 30 秒演示的路由轨迹。终端显示委派、改写决策（<i>P</i> = 0.00，低于 0.80 阈值）、决策（<code>execute_with_llm</code>，置信度 1.00），以及执行前的语音提示。</figcaption>
+</figure><h2>8. 执行引擎</h2>
+<h3>8.1 LLM API 引擎</h3>
+<p>聚焦执行路由使用 OpenAI 兼容的聊天端点。默认是 DeepSeek Flash，地址为 <code>https://api.deepseek.com</code>，客户端会追加 <code>/chat/completions</code>。客户端默认关闭 thinking，以降低语音延时。对 DeepSeek 发送 <code>thinking: {&quot;type&quot;: &quot;disabled&quot;}</code>；对 Qwen 风格提供方发送 <code>enable_thinking: false</code>。可用时还会带上 tools 和 <code>tool_choice: &quot;auto&quot;</code>。</p>
+<p><code>ChatClient.complete()</code> 发送非流式请求，可选携带 <code>tools</code>、<code>max_tokens</code> 和 <code>temperature</code>。它同时接受字符串内容和内容块数组，拼接文本块，并返回 <code>ChatResult</code>，其中包含内容、工具调用、实际服务模型、用量、原始消息和结束原因。非 JSON 响应或 HTTP 错误会变成携带截断响应体的 <code>AgentError</code>。</p>
+<h3>8.2 持久执行会话</h3>
+<p>语音进程启动时会创建一个 <code>ExecuteSession</code>。每个 <code>execute_with_llm</code> 轮次都追加到同一个消息列表，因此追问和后续修改能看到此前的用户消息、助手回答、工具调用和工具结果。会话包含：</p>
+<ul>
+<li>12 个字符的随机会话 id；</li>
+<li>包含工作区路径的系统提示词；</li>
+<li>在多个 worker 活跃时串行化轮次的 <code>RLock</code>；</li>
+<li>在第一次执行轮次把此前直答/Harness 轮次复制进会话的 <code>seed()</code> 方法；</li>
+<li><code>add_user()</code>、<code>add_assistant()</code> 和 <code>turn_count()</code>。</li>
+</ul>
+<p>会话按语音运行创建，而不是按任务创建。这使「再改一下那个」变得自然：第二个请求可以引用第一次修改，而不必重述全部上下文。History 对象则单独保留一段短的滚动转写（默认六轮，最多十二条消息），供 Harness 提示词和直答/Harness 上下文使用。</p>
+<h3>8.3 工具循环</h3>
+<p>聚焦执行器运行有界循环，最多 50 次工具循环迭代。每次迭代：</p>
+<ol>
+<li>检查取消事件。</li>
+<li>用当前消息列表和工具 schema 调用模型。</li>
+<li>如果模型返回工具调用，追加包含这些调用的助手消息；执行每个调用；追加工具结果消息，输出截断到 8,000 字符；继续。</li>
+<li>如果模型返回内容，记录为助手回答并停止。</li>
+<li>如果模型既没有返回内容也没有返回工具调用，抛出空内容错误。</li>
+</ol>
+<p>如果循环达到上限仍没有最终回答，就抛出带工具轨迹详情的 <code>ToolLoopExhausted</code>。路由器随后可能升级到 Harness（第 7.4 节）。最终回答会被清洗成语音文本，完整工具详情保留在终端。</p>
+<h3>8.4 本地工具</h3>
+<p>表 8 列出暴露给聚焦执行器的工具。除非是绝对路径，所有路径都相对于工作区解析。<code>read_file</code> 输出上限为 20,000 字符；<code>write_file</code> 创建父目录；<code>edit_file</code> 要求 <code>old_text</code> 恰好出现一次；<code>run_command</code> 使用 <code>shell=True</code>，cwd 为工作区，并有超时上限。命令输出返回前上限为 20,000 字符，追加到模型上下文时工具结果进一步截断到 8,000 字符。</p>
+<div class="table-caption"><b>表 8.</b> 可供 <code>execute_with_llm</code> 使用的本地工具。</div><table class="tool-table">
+<thead>
+<tr>
+<th>工具</th>
+<th>参数</th>
+<th>行为</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>list_directory</code></td>
+<td><code>path</code>（默认 <code>.</code>）</td>
+<td>排序列表；隐藏点文件，<code>.env.example</code> 除外；最多 120 项</td>
+</tr>
+<tr>
+<td><code>read_file</code></td>
+<td><code>path</code>、<code>max_chars</code>（默认 12,000）</td>
+<td>以替换模式读取 UTF-8；上限 20,000 字符，并附加截断提示</td>
+</tr>
+<tr>
+<td><code>write_file</code></td>
+<td><code>path</code>、<code>content</code></td>
+<td>创建父目录并写入完整内容</td>
+</tr>
+<tr>
+<td><code>edit_file</code></td>
+<td><code>path</code>、<code>old_text</code>、<code>new_text</code></td>
+<td>只替换一次；零次或多次匹配都报错</td>
+</tr>
+<tr>
+<td><code>get_current_time</code></td>
+<td>无</td>
+<td>本地日期/时间（含星期）</td>
+</tr>
+<tr>
+<td><code>run_command</code></td>
+<td><code>command</code>、<code>timeout_seconds</code></td>
+<td>在工作区执行 shell 命令；默认 20 秒，最大 120 秒；输出上限 20,000 字符</td>
+</tr>
+</tbody></table>
+<p><code>run_command</code> 可以用 <code>--no-command-tool</code> 禁用。工具循环仍然可以完成读/改/写任务。工具错误会作为文本（<code>ERROR: ...</code>）返回给模型，而不是抛出异常，以便模型自我纠正。<code>TaskCancelled</code> 会被重新抛出，避免取消被吞成工具错误。</p>
+<h3>8.5 Harness 引擎</h3>
+<p>Harness 是独立的编程 Agent 进程。路由器根据任务文本、前台提示、对话上下文，以及（升级时）一条「此前聚焦尝试可能留下了部分修改」的说明来组装提示词。然后调用 <code>HarnessRunner.run()</code>。</p>
+<p>默认命令是 <code>dsh --profile headless</code>（DeepSeek Harness）。runner 如果发现命令中没有 <code>--json</code>，会追加它，并把提示词作为 argv 的最后一个元素：</p>
+<pre><code class="language-text">dsh --profile headless --json &quot;&lt;prompt&gt;&quot;
+</code></pre>
+<p>进程以 <code>start_new_session=True</code>、<code>stdin=DEVNULL</code>、UTF-8 文本管道和行缓冲启动。stdout 和 stderr 由独立线程读取；stderr 保留最后 400 行。主运行循环每 200 毫秒检查取消和超时，消费 NDJSON 行，并最多每 12 秒发一次进度消息。</p>
+<p>NDJSON 契约刻意保持很小：</p>
+<ul>
+<li><code>{&quot;type&quot;:&quot;final&quot;,&quot;text&quot;:&quot;...&quot;}</code> —— 最终回答；</li>
+<li><code>{&quot;type&quot;:&quot;text&quot;,&quot;text&quot;:&quot;...&quot;}</code> —— 回答的一个片段；</li>
+<li><code>{&quot;type&quot;:&quot;status&quot;,&quot;phase&quot;:&quot;turn_start&quot;|&quot;step_start&quot;,&quot;step&quot;:N}</code> —— 进度。</li>
+</ul>
+<p>如果某行不是 JSON 但非空，就当作普通 Harness 输出，并用第一句话作为进度提示。最终文本取最后一个 <code>final</code> 事件，或拼接 <code>text</code> 片段，或普通 stdout。如果进程以非零码退出且没有产生文本，运行会抛出错误，并携带最后 1,200 字符的 stderr。否则结果携带返回码、stderr 尾部、耗时和命令。</p>
+<p>取消基于进程组。先向进程组发送 <code>SIGTERM</code>，3 秒后发送 <code>SIGKILL</code>。这是必要的，因为编程 Harness 经常启动测试运行器、构建工具或语言服务器；只杀父进程会留下孤儿进程。</p>
+<h3>8.6 Harness 结果处理</h3>
+<p>Harness 输出通常是日志、diff 或测试摘要，不适合直接朗读。路由器先清洗，然后应用两级策略：</p>
+<ul>
+<li>如果清洗后的语音不超过 300 字符，直接播报；</li>
+<li>否则让聚焦执行模型（DeepSeek）把它压缩成最多 80 个中文字符，保留文件名、路径和数字，并明确禁止朗读代码、日志或 Markdown。</li>
+</ul>
+<p>总结调用使用 <code>max_tokens=220</code>、temperature 0.2。如果总结失败，就使用原始清洗文本。如果连它也为空，系统会说「任务已完成，详细结果在终端」。短结果跳过总结调用，避免额外一次模型往返。</p>
+<h3>8.7 多 Harness 抽象</h3>
+<p>本文标题中的「可插拔 Harness 执行」不是指并发多 Harness 调度。当前仓库默认只实例化一个 <code>HarnessRunner</code>，但 runner 的契约是通用的：命令、追加到 argv 的提示词、可选的 <code>--json</code> 标志、NDJSON 进度、工作区 cwd、超时和进程组取消。任何接收提示词并能输出兼容事件的编程 Agent CLI，都可以通过 <code>--harness-cmd</code> 使用。</p>
+<p>多 Harness 部署会增加一个注册表和一个选择字段：</p>
+<pre><code class="language-text">决策路由
+  ├── 本地规则
+  ├── LLM API 引擎
+  └── Harness 注册表
+        ├── dsh --profile headless
+        ├── Harness B（任意 CLI）
+        └── Harness C（任意 CLI）
+</code></pre>
+<p>路由器可以按任务类型、成本或用户偏好选择 Harness；语音循环、TTS、会话和工具层保持不变。当前实现展示的是契约，而不是生产级调度器。本文明确说明这一区别，以避免过度宣称。</p>
+<h3>8.8 LLM API 与 Harness 对比</h3>
+<div class="table-caption"><b>表 9.</b> 聚焦 LLM 执行与 Harness 执行对比。</div><table>
+<thead>
+<tr>
+<th>属性</th>
+<th><code>execute_with_llm</code></th>
+<th><code>execute_with_harness</code></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>进程模型</td>
+<td>进程内 HTTP 调用与工具循环</td>
+<td>独立进程组</td>
+</tr>
+<tr>
+<td>上下文</td>
+<td>编排器中的持久聊天会话</td>
+<td>Harness 自有上下文加提示词</td>
+</tr>
+<tr>
+<td>工具预算</td>
+<td>最多 50 个工具循环步骤</td>
+<td>由 Harness 决定；总超时 600 秒</td>
+</tr>
+<tr>
+<td>自主性</td>
+<td>聚焦、有界</td>
+<td>规划、编辑、运行测试、迭代</td>
+</tr>
+<tr>
+<td>取消</td>
+<td>每步检查取消事件</td>
+<td>进程组 SIGTERM/SIGKILL</td>
+</tr>
+<tr>
+<td>进度</td>
+<td>每步的工具名</td>
+<td>NDJSON 状态加 12 秒心跳</td>
+</tr>
+<tr>
+<td>最适合</td>
+<td>对话、单文件修改、验证</td>
+<td>新模块、多文件重构、长任务</td>
+</tr>
+<tr>
+<td>失败模式</td>
+<td>工具循环耗尽</td>
+<td>Harness 错误、超时或无输出</td>
+</tr>
+</tbody></table>
+<p>这个对比说明了两类引擎为什么都存在。聚焦引擎可预测、便宜、快速，适合能在短工具循环内完成的任务。Harness 能力更强，但更不可预测、更昂贵。路由器的职责就是在两者之间做选择。</p>
+<h2>9. 会话、工作区与安全</h2>
+<h3>9.1 工作区作为上下文边界</h3>
+<p>工作区是必填的位置参数。启动时，进程解析它、确认它是目录，并 <code>chdir</code> 进入。执行系统提示词包含工作区的绝对路径。文件工具相对于它解析路径；<code>run_command</code> 用它作为 <code>cwd</code>；Harness 也用它作为 <code>cwd</code>。这就是为什么只要把 Agent 指向某个目录，它就能修改静态站点、文档或代码仓库。</p>
+<p>工作区是<strong>上下文边界</strong>，不是安全边界。<code>LocalTools._resolve()</code> 接受绝对路径，<code>run_command</code> 使用 shell，Harness 以用户文件权限运行。因此，一个恶意或混乱的模型可以在工作区之外读写、运行破坏性命令，或在宿主允许时外泄数据。实现记录了这一点，并建议对不可信任务使用一次性仓库、容器或虚拟机。第 16 节把带权限的沙箱列为未来工作。</p>
+<h3>9.2 历史与上下文</h3>
+<p>系统同时存在两种上下文机制：</p>
+<ul>
+<li><strong>ExecuteSession</strong> 为 LLM 路由保留完整消息列表，包括工具调用和工具结果。它在第一次执行时用此前的直答/Harness 轮次播种，然后在语音进程生命周期内持续增长。</li>
+<li><strong>History</strong> 为 Harness 提示词以及决策/执行上下文保留一段短的滚动转写。它最多存储 <code>max(4, 2 × history_turns)</code> 条消息（默认 6 轮 → 12 条消息），并提供 <code>context_text()</code>，从末尾截断到 1,200 字符。</li>
+</ul>
+<p>Harness 提示词包含上下文文本，后接任务文本；执行路由使用已播种的会话，而不是滚动 History。这种拆分反映不同需求：LLM 路由受益于结构化消息列表，而 Harness 接收单一提示词，必须紧凑地获得相关上下文。</p>
+<h3>9.3 密钥处理与隐私</h3>
+<p>密钥从环境变量或文件读取，且从不以未掩码形式打印。音频流式发送到云端语音模型；转写和任务文本会发送到决策、改写、执行和 TTS 服务。文件在本地读写，但其内容可能被包含在发给执行模型或 Harness 的提示词中。TTS 音频写入临时文件，播放后删除。系统没有持久化对话数据库。用户应把系统视为会把任务内容和相关文件片段发送给所配置的云服务提供方。</p>
+<h2>10. 语音输出</h2>
+<h3>10.1 为什么需要独立 TTS 路径</h3>
+<p>前台语音模型针对低延时对话优化。当任务运行数十秒时，前台轮次可能已经结束；让同一个模型在很晚的时候通过 <code>commentary.append</code> 播报并不可靠。因此实现把「听」与「结果播报」分开：</p>
+<ul>
+<li>前台模型继续负责 ASR、轮次检测和短回复；</li>
+<li>路由结果由独立的 <code>TtsPlayer</code> 播报；</li>
+<li>结果同时以 <code>session.commentary.append</code> 回填，使前台对下一轮有上下文；</li>
+<li>路由结果播报期间，前台音频被静音，避免两路声音重叠。</li>
+</ul>
+<p>合成 ASR 兜底任务会跳过旁白回填，因为把结果回填给前台可能触发重复委派。</p>
+<h3>10.2 文本清洗</h3>
+<p>在合成之前，结果文本经过 <code>sanitize_speech()</code>：</p>
+<ol>
+<li>去掉 ANSI 转义序列；</li>
+<li>归一化换行；</li>
+<li>把围栏代码块替换为「（代码内容已省略）」；</li>
+<li>把 Markdown 链接压平成标签、行内代码压平成内容、标题/引用/列表/分隔线压平成纯文本，并去掉强调标记；</li>
+<li>合并多余空格和空行；</li>
+<li>如果文本超过播报上限（默认 600 字符），在最后三分之一的句子边界处截断，并追加省略号。</li>
+</ol>
+<p>这是内容感知的过滤器，不是通用截断。TTS 不应该朗读 diff、文件路径表或 Markdown 标题。句子边界规则避免在半句话处切断。</p>
+<h3>10.3 合成与播放</h3>
+<p>默认引擎是 Qwen3-TTS-Flash，音色为「Cherry」。端点从 MaaS base URL 派生：去掉 <code>/compatible-mode/v1</code> 或 <code>/api/v1</code>，追加 <code>/api/v1/services/aigc/multimodal-generation/generation</code>。请求体包含模型、文本（上限 600 字符）、音色，以及根据 CJK 比例推断的语言类型（当文本至少有四个 CJK 字符，且 CJK 字符数至少为 <code>floor(len(text)/10)</code> 时判为 &quot;Chinese&quot;，否则为 &quot;English&quot;）。响应可能包含 base64 音频数据或 URL；播放器两者都接受。</p>
+<p>如果 Qwen TTS 失败，播放器回退到 macOS <code>say -v Tingting</code>。如果两者都不可用，就记录警告并返回 false。音频写入临时 WAV 或 MP3 文件，用 <code>ffplay</code>（或 <code>afplay</code>）播放，并在 <code>finally</code> 块中删除。</p>
+<h3>10.4 生成令牌与打断</h3>
+<p><code>TtsPlayer</code> 维护一个单调递增的 <code>_generation</code> 计数器。<code>stop()</code> 递增计数器并终止当前播放进程。合成请求在开始前捕获 generation；在网络调用之后、播放之前，检查 generation 是否未变。如果用户在这期间打断，音频会被丢弃。播放循环每 50 毫秒检查 generation 和任务的取消事件。这就是旧结果不会在打断几秒后又「冒出来」的原因。</p>
+<h3>10.5 提示音与结果策略</h3>
+<p>在执行 LLM 或 Harness 任务之前，路由器从短语集合中随机选择一句简短语音提示（执行 7 条、Harness 5 条、升级 3 条），并避免立即重复。提示音覆盖了从接受到第一个结果之间的延时：用户听到「好的，我来处理」，就知道任务已被接收。</p>
+<div class="table-caption"><b>表 10.</b> 语音输出策略。</div><table>
+<thead>
+<tr>
+<th>场景</th>
+<th>行为</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>执行 LLM/Harness 之前</td>
+<td>随机播放一句简短提示</td>
+</tr>
+<tr>
+<td>工具循环中</td>
+<td>不播报；进度写入 <code>thinking.append</code> 和终端</td>
+</tr>
+<tr>
+<td>执行完成</td>
+<td>立即停止前台音频；播报清洗后的结果</td>
+</tr>
+<tr>
+<td>Harness 结果 ≤ 300 字符</td>
+<td>直接播报</td>
+</tr>
+<tr>
+<td>Harness 结果 &gt; 300 字符</td>
+<td>压缩到 ≤ 80 字符后播报</td>
+</tr>
+<tr>
+<td>用户取消</td>
+<td>停止 TTS；播报「已停止当前任务。」</td>
+</tr>
+<tr>
+<td>执行错误</td>
+<td>播报「抱歉，……」；详情保留在终端</td>
+</tr>
+<tr>
+<td>无本地直答规则</td>
+<td><code>direct_wait</code>：不播报；让前台语音回答</td>
+</tr>
+</tbody></table>
+<p>提示音不是装饰。在语音界面里，沉默是有歧义的：用户可能以为 Agent 没听见。在昂贵工作开始前用一句短确认表示「已接单」，成本很低。</p>
+<figure class="fig-tall">
+<img src="figures/fig3-barge-in.jpg" alt="终端截帧：检测到用户打断与任务完成">
+<figcaption><b>图 3.</b> 来自两分钟演示的打断轨迹。终端显示正在读取工具结果、出现「检测到用户打断，停止播放」提示，以及任务完成。本地播放器被立即停止；旧回复剩余的音频和转写被丢弃。</figcaption>
+</figure><h2>11. 可靠性与并发</h2>
+<h3>11.1 重复委派</h3>
+<p>前台模型可能对同一轮用户输入多次发出相同委派。如果系统简单执行每个事件，用户可能听到两遍结果，而重复结果又可能触发新的委派，形成循环。<code>TaskManager</code> 在三个层面处理：</p>
+<ol>
+<li><strong>活动任务合并。</strong> 如果同一归一化键的任务仍在运行，新委派挂到原任务上；如果新委派是真实委派，就清除任务的 <code>synthetic</code> 标志。结果只播报一次。</li>
+<li><strong>幂等缓存。</strong> 已完成结果保留 6 秒。窗口内的重复真实委派会被静默忽略，因为再次回填旁白可能触发新的前台委派。重复的合成（ASR 兜底）委派会重放语音答案。</li>
+<li><strong>取消去抖。</strong> 3 秒内的重复取消命令被忽略。</li>
+</ol>
+<p>缓存最多 50 条；满时淘汰最旧条目。活动映射以归一化文本为键，因此标点和空白差异不会产生不同任务。</p>
+<h3>11.2 单写者事件模型</h3>
+<p>工作线程产生进度和结果事件，但不写 WebSocket。<code>Outbox</code> 是线程安全队列。主循环在发送音频之前排空它，因此事件相对于音频流以确定顺序生效。<code>thinking.append</code> 和 <code>commentary.append</code> 的载荷分别截断到 500 和 1,000 字符，以保持实时通道轻量。</p>
+<p>进度回调被节流为每 0.4 秒一个事件，Harness 的 12 秒「仍在运行」心跳除外。这避免每个工具步骤都向前台发送一个 <code>thinking</code> 事件。</p>
+<h3>11.3 取消链</h3>
+<p>取消必须停止四件事：LLM 工具循环、Harness 进程、正在运行的命令和 TTS 播放。实现为每个任务使用共享的 <code>threading.Event</code>，在每个工具步骤和每次 Harness 读取迭代中检查。<code>Router.cancel_active()</code> 调用 Harness 和工具的取消方法，杀掉活动进程组。<code>TtsPlayer.stop()</code> 杀掉播放并使合成失效。任务管理器随后设置 <code>cancelled_by_user</code>，只报告一次，并从活动映射中移除任务。</p>
+<p>进程组杀灭是两阶段升级：</p>
+<pre><code class="language-text">向进程组发送 SIGTERM
+  → 最多等待 3 秒
+  → 向进程组发送 SIGKILL
+  → 如果进程组查找失败，回退到 terminate/kill
+</code></pre>
+<p>这能处理 Harness 启动测试运行器、构建系统或语言服务器的情况，也能避免语音取消后留下孤儿进程。</p>
+<h3>11.4 超时</h3>
+<div class="table-caption"><b>表 11.</b> 默认超时。</div><table>
+<thead>
+<tr>
+<th>组件</th>
+<th>超时</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>决策端点</td>
+<td>30 秒</td>
+</tr>
+<tr>
+<td>改写决策 / 改写模型</td>
+<td>30 秒</td>
+</tr>
+<tr>
+<td>DeepSeek 执行请求</td>
+<td>120 秒</td>
+</tr>
+<tr>
+<td>Harness 进程</td>
+<td>600 秒</td>
+</tr>
+<tr>
+<td>TTS 合成/播放请求</td>
+<td>45 秒</td>
+</tr>
+<tr>
+<td><code>run_command</code></td>
+<td>默认 20 秒，最大 120 秒</td>
+</tr>
+<tr>
+<td><code>session.updated</code> 握手</td>
+<td>15 秒</td>
+</tr>
+<tr>
+<td>Harness 进度心跳</td>
+<td>空闲每 12 秒一次</td>
+</tr>
+<tr>
+<td>Harness 取消宽限</td>
+<td>SIGKILL 前 3 秒</td>
+</tr>
+</tbody></table>
+<h3>11.5 错误分类</h3>
+<p>实现定义了三种异常：</p>
+<ul>
+<li><code>AgentError</code>：消息可以安全打印或播报的失败；</li>
+<li><code>TaskCancelled</code>：用户取消或关闭导致的取消；</li>
+<li><code>ToolLoopExhausted</code>：聚焦执行用完工具调用预算，携带详情字符串。</li>
+</ul>
+<p>工具失败会转换成文本结果，以便模型恢复。网络/HTTP 错误变成带截断响应体的 <code>AgentError</code>。工作线程捕获其他所有异常并转成 <code>AgentError</code>，因此单个任务不会杀死语音循环。语音和提示音失败是尽力而为并记录日志，绝不致命。</p>
+<h3>11.6 测试套件</h3>
+<p>仓库包含 8 个文件中的 110 个单元测试，共 1,426 行。测试使用决策客户端、聊天客户端、改写器、Harness、工具和播报器的 fake，因此无需网络访问或音频硬件即可运行。测试套件在开发机上约 0.4 秒完成，全部通过。</p>
+<div class="table-caption"><b>表 12.</b> 按领域划分的测试覆盖。</div><table>
+<thead>
+<tr>
+<th>测试文件</th>
+<th>重点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>test_direct.py</code></td>
+<td>问候、感谢、身份、时间/日期、礼貌前缀、未命中</td>
+</tr>
+<tr>
+<td><code>test_protocol.py</code></td>
+<td>委派提取、取消检测、Markdown 清洗、Harness NDJSON</td>
+</tr>
+<tr>
+<td><code>test_rewrite.py</code></td>
+<td>输出清洗、截断错误、空输出、提示词构造</td>
+</tr>
+<tr>
+<td><code>test_router.py</code></td>
+<td>所有路由、改写阈值、直答等待、历史、提示音、兜底、升级、会话复用</td>
+</tr>
+<tr>
+<td><code>test_services.py</code></td>
+<td>改写概率解析、DeepSeek/Qwen 载荷的 thinking 标志</td>
+</tr>
+<tr>
+<td><code>test_tasks.py</code></td>
+<td>旁白、重复合并、取消报告/去抖、合成任务、进度</td>
+</tr>
+<tr>
+<td><code>test_tools.py</code></td>
+<td>文件工具、唯一匹配编辑、命令开关、未知工具、schema</td>
+</tr>
+<tr>
+<td><code>test_tts.py</code></td>
+<td>端点派生、语言检测、禁用播放、安全停止</td>
+</tr>
+</tbody></table>
+<p>这些测试是机制测试，不是端到端音频测试。没有自动化的麦克风/扬声器测试、网络集成测试或浏览器自动化。演示提供了端到端证据，但不是重复试验。第 14.4 节讨论这一局限。</p>
+<h3>11.7 可观测性</h3>
+<p>终端轨迹是主要的可观测性表面。它会打印：</p>
+<ul>
+<li>委派和提交文本；</li>
+<li>改写概率与改写前后文本；</li>
+<li>路由决策与置信度；</li>
+<li>工具名与参数摘要；</li>
+<li>Harness 进度；</li>
+<li>播报文本；</li>
+<li>取消与错误；</li>
+<li>退出时的会话计费秒数。</li>
+</ul>
+<p>前台还会收到简短的 <code>thinking.append</code> 进度事件，因此语音模型可以在不说话的情况下确认工作。当前没有指标后端、分布式追踪或结构化日志 sink；系统是单用户本地工具。生产部署会增加事件 ID、延时、路由结果和成本核算。</p>
+<h2>12. 延时与成本分析</h2>
+<h3>12.1 决定延时的因素</h3>
+<p>实时延时不是一个数字，而是一串等待。表 13 列出主要等待点以及设计如何缓解。</p>
+<div class="table-caption"><b>表 13.</b> 延时预算与缓解措施。</div><table>
+<thead>
+<tr>
+<th>等待点</th>
+<th>默认值</th>
+<th>为什么存在</th>
+<th>缓解</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>输入静默等待</td>
+<td>1.0 秒</td>
+<td>把短暂停顿合并为一次语句</td>
+<td>取消绕过；早期直答跳过</td>
+</tr>
+<tr>
+<td>改写决策</td>
+<td>一次轻量调用</td>
+<td>判断是否需要改写</td>
+<td><i>P</i> &lt; 0.8 跳过改写；直答两者都跳过</td>
+</tr>
+<tr>
+<td>改写模型</td>
+<td>一次 flash 调用</td>
+<td>清理不流畅的口语</td>
+<td>只在阈值以上调用；失败使用原文</td>
+</tr>
+<tr>
+<td>决策模型</td>
+<td>一次结构化调用</td>
+<td>选择执行类别</td>
+<td>早期直答跳过；错误回退到 LLM</td>
+</tr>
+<tr>
+<td>DeepSeek 首次调用</td>
+<td>一次聊天调用</td>
+<td>产生回答或第一次工具调用</td>
+<td>关闭 thinking；答案简洁</td>
+</tr>
+<tr>
+<td>工具循环</td>
+<td>最多 50 步</td>
+<td>读、改、运行、验证</td>
+<td>有界；耗尽后升级到 Harness</td>
+</tr>
+<tr>
+<td>Harness</td>
+<td>最多 600 秒</td>
+<td>长周期编程</td>
+<td>可取消；12 秒心跳</td>
+</tr>
+<tr>
+<td>TTS 合成</td>
+<td>一次 HTTP 调用 + 播放启动</td>
+<td>播报结果</td>
+<td>提示音覆盖开始阶段；只播短结果</td>
+</tr>
+</tbody></table>
+<p>最大的刻意等待是 1.0 秒静默窗口。这是一个 UX 取舍：短暂等待可以产生连贯任务，立即提交则可能把一句话拆开。实现允许取消绕过这段等待，并对明显直答完全跳过，从而降低它的成本。</p>
+<h3>12.2 关键路径</h3>
+<p>对一次路由任务，关键路径是：</p>
+<pre><code class="language-text">语音结束 → 静默等待 1.0 秒 → 改写决策 → 可选改写
+           → 决策 → 提示音 → 执行 → 清洗 → TTS → 播放
+</code></pre>
+<p>对命中本地规则的简单问候，路径是：</p>
+<pre><code class="language-text">语音结束 → 静默等待 1.0 秒 → 本地规则 → 旁白/TTS
+</code></pre>
+<p>早期直答路径避免了改写决策、改写模型、路由决策和执行模型。除非语句明显完整，它仍然要等待静默窗口；这是刻意的简化选择。未来基于 VAD 的轮次结束检测可以缩短它。</p>
+<h3>12.3 成本层级</h3>
+<div class="table-caption"><b>表 14.</b> 相对成本层级。</div><table>
+<thead>
+<tr>
+<th>路由</th>
+<th>生成式调用</th>
+<th>工具/Harness 工作</th>
+<th>相对成本</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>本地直答</td>
+<td>无</td>
+<td>无</td>
+<td>极低</td>
+</tr>
+<tr>
+<td>仅改写</td>
+<td>决策 + 改写</td>
+<td>无</td>
+<td>低</td>
+</tr>
+<tr>
+<td><code>execute_with_llm</code></td>
+<td>决策 + 一次或多次聊天调用 + TTS</td>
+<td>文件/命令工具</td>
+<td>中</td>
+</tr>
+<tr>
+<td><code>execute_with_harness</code></td>
+<td>决策 + Harness 模型调用 + 可选总结 + TTS</td>
+<td>完整编程 Agent 进程</td>
+<td>高</td>
+</tr>
+</tbody></table>
+<p>路由器的成本感知策略是主要的成本控制机制。没有它，Harness 会被选中去完成一次工具调用就能完成的任务，既增加 token 成本，也增加意外编辑的风险。</p>
+<h3>12.4 未测量的内容</h3>
+<p>本文不报告受控的端到端延时、词错误率、任务成功率或单任务成本。这些测量需要固定音频语料、重复运行、受控网络和用户研究。演示是在开发机上单次运行。第 14.4 节把这一点视为有效性威胁。表 13 中的常量和机制是精确的；特定部署的墙钟行为取决于网络状况、模型负载和任务复杂度。</p>
+<h2>13. 实现</h2>
+<h3>13.1 模块图</h3>
+<p>表 15 列出应用模块及其职责。<code>rt-developer/</code> 中有 4,241 行代码，另有 <code>simple-voice-agent/</code> 中 637 行的前身实现；测试套件为 1,426 行。</p>
+<div class="table-caption"><b>表 15.</b> 模块图与行数。</div><table>
+<thead>
+<tr>
+<th>模块</th>
+<th align="right">行数</th>
+<th>职责</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>rt_agent.py</code></td>
+<td align="right">1,074</td>
+<td>CLI、端点/密钥解析、实时会话循环、check/route 模式</td>
+</tr>
+<tr>
+<td><code>rt_agent/__init__.py</code></td>
+<td align="right">13</td>
+<td>包元数据</td>
+</tr>
+<tr>
+<td><code>rt_agent/audio.py</code></td>
+<td align="right">275</td>
+<td>PCM 麦克风、<code>ffplay</code> 播放器、文件回放、RMS、依赖检查</td>
+</tr>
+<tr>
+<td><code>rt_agent/direct.py</code></td>
+<td align="right">153</td>
+<td>本地零延时直答规则</td>
+</tr>
+<tr>
+<td><code>rt_agent/errors.py</code></td>
+<td align="right">19</td>
+<td><code>AgentError</code>、<code>TaskCancelled</code>、<code>ToolLoopExhausted</code></td>
+</tr>
+<tr>
+<td><code>rt_agent/hotkey.py</code></td>
+<td align="right">54</td>
+<td>基于 <code>pynput</code> 的全局 <code>R+T</code> 热键</td>
+</tr>
+<tr>
+<td><code>rt_agent/protocol.py</code></td>
+<td align="right">261</td>
+<td>委派解析、取消检测、语音文本清洗、NDJSON 解析</td>
+</tr>
+<tr>
+<td><code>rt_agent/rewrite.py</code></td>
+<td align="right">107</td>
+<td>改写提示词、输出清洗、改写客户端封装</td>
+</tr>
+<tr>
+<td><code>rt_agent/router.py</code></td>
+<td align="right">621</td>
+<td>路由、执行/Harness 分派、升级、提示音</td>
+</tr>
+<tr>
+<td><code>rt_agent/services.py</code></td>
+<td align="right">974</td>
+<td>决策、聊天、会话、Harness、工具、HTTP、密钥解析</td>
+</tr>
+<tr>
+<td><code>rt_agent/tasks.py</code></td>
+<td align="right">327</td>
+<td>任务池、outbox、去重、取消</td>
+</tr>
+<tr>
+<td><code>rt_agent/tts.py</code></td>
+<td align="right">314</td>
+<td>Qwen TTS、<code>say</code> 兜底、播放、生成令牌</td>
+</tr>
+<tr>
+<td><code>rt_agent/ui.py</code></td>
+<td align="right">49</td>
+<td>终端转写打印与横幅</td>
+</tr>
+<tr>
+<td><code>simple-voice-agent/voice_agent.py</code></td>
+<td align="right">637</td>
+<td>前身：最小全双工语音演示</td>
+</tr>
+</tbody></table>
+<h3>13.2 依赖与平台</h3>
+<p>运行时依赖是 <code>websockets&gt;=15</code> 和 <code>pynput&gt;=1.8</code>；其余是 Python 标准库。<code>ffmpeg</code> 和 <code>ffplay</code> 是外部二进制。当前平台是 macOS，因为使用 <code>avfoundation</code>、<code>say</code> 和全局热键权限。Harness 需要 <code>PATH</code> 中有 <code>dsh</code> CLI；<code>--no-harness-enabled</code> 可以移除该依赖。</p>
+<h3>13.3 入口</h3>
+<p>主入口支持四种模式：</p>
+<ul>
+<li><strong>实时语音</strong>（默认）：<code>python3 rt_agent.py /path/to/project</code>。</li>
+<li><strong>自检</strong>：<code>--check</code> 检查依赖、密钥、端点、决策 ping 和 DeepSeek ping。</li>
+<li><strong>单次路由</strong>：<code>--route &quot;text&quot;</code> 不连音频，运行一次完整路由；<code>--json</code> 输出机器可读结果。</li>
+<li><strong>回放</strong>：<code>--replay file.pcm</code> 用 16 kHz PCM 文件代替麦克风，并追加静音。</li>
+</ul>
+<p>常用参数包括 <code>--no-harness-enabled</code>、<code>--no-playback</code>、<code>--tts say|qwen|off</code>、<code>--input-settle</code>、<code>--rewrite-threshold</code>、<code>--tool-steps</code>、<code>--harness-min-confidence</code>、<code>--announce/--no-announce</code> 和 <code>--verbose</code>。</p>
+<h3>13.4 配置</h3>
+<p>附录 B 中的表 17 列出完整参数集。默认值针对笔记本语音会话：1.0 秒静默等待、0.8 改写阈值、50 个工具步骤、600 秒 Harness 超时、600 字符播报上限、两个 worker，以及 6 秒幂等窗口。</p>
+<h3>13.5 仓库地图</h3>
+<pre><code class="language-text">rt-agent/
+  README.md, README-zh.md
+  rt-developer/
+    rt_agent.py
+    rt_agent/{audio,direct,errors,hotkey,protocol,rewrite,router,
+              services,tasks,tts,ui}.py
+    tests/test_{direct,protocol,rewrite,router,services,tasks,tools,tts}.py
+  simple-voice-agent/voice_agent.py
+  videos/{...30s.gif,.mp4,.mov, ...architecture.mp4,.mov}
+  demo/ai_infra_architecture/{index.html, ai-infra-architecture.png}
+  tokenplan-website/   # 30 秒演示中构建的页面
+  blog/                # 配套技术文章
+</code></pre>
+<h3>13.6 复现</h3>
+<p>读者无需任何 API 密钥即可复现单元测试证据：</p>
+<pre><code class="language-bash">cd rt-developer
+python3 -m unittest discover -s tests -v
+</code></pre>
+<p>实时运行需要 <code>ALIYUN_API_KEY</code> 用于 Qwen live/decision/TTS，以及 <code>DEEPSEEK_API_KEY</code> 用于执行/Harness：</p>
+<pre><code class="language-bash">export ALIYUN_API_KEY=sk-...
+export DEEPSEEK_API_KEY=sk-...
+python3 rt_agent.py /path/to/project
+</code></pre>
+<p><code>--check</code> 模式会在语音会话前验证配置。Harness 需要 <code>PATH</code> 中有 <code>dsh</code>，并在同一个 shell 中导出 DeepSeek 密钥。</p>
+<h2>14. 评估</h2>
+<h3>14.1 评估问题</h3>
+<p>由于这是一篇系统论文，评估聚焦机制和演示，而不是受控基准。本文提出：</p>
+<ul>
+<li><strong>EQ1.</strong> 系统能否在真实会话中支持连续语音、打断、暂停/恢复和取消？</li>
+<li><strong>EQ2.</strong> 路由层是否选择了合理的后端，兜底行为是否符合规范？</li>
+<li><strong>EQ3.</strong> Agent 能否原地修改已有产物并播报结果，同时不阻塞音频循环？</li>
+<li><strong>EQ4.</strong> 哪些行为被自动化测试覆盖，哪些没有？</li>
+</ul>
+<h3>14.2 演示 1：30 秒页面构建</h3>
+<figure>
+<img src="figures/fig4-demo-30s.jpg" alt="30 秒演示：左侧终端，右侧 Token Plan 页面">
+<figcaption><b>图 4.</b> 30 秒演示。左侧窗格是实时 Agent 终端（委派、改写决策、路由、工具调用）；右侧窗格是被原地修改的 Token Plan 页面。Agent 编辑源码时浏览器自动刷新。</figcaption>
+</figure><p>第一段演示为 Token Plan 页面启动 Vite 开发服务器，在项目目录中启动 Agent，并说出请求：把默认订阅套餐改成专业版。终端轨迹显示：</p>
+<pre><code class="language-text">收到委派（等待完整语音 1.0 秒）：把订阅页面的默认套餐改成专业版。
+提交任务：把订阅页面的默认套餐改成专业版。
+[rewrite-decision] P(rewrite)=0.00，阈值=0.80
+[rewrite] 低于阈值，使用原文
+[progress] 决策：execute_with_llm（置信度 1.00）
+[announce] 好的，我来处理。
+[progress] 工具：run_command
+[progress] 工具：list_directory
+[progress] 工具：read_file
+[progress] 工具：edit_file
+</code></pre>
+<p>编辑后右侧页面发生变化。演示展示了 EQ1 和 EQ3：任务被委派、路由到聚焦引擎、用工具执行，并反映到产物上。它也展示了选择性改写门控：一个清晰的命令式语句产生 <i>P</i> = 0.00，没有被改写。</p>
+<p>演示是单次运行。它不能说明路由器在一个任务分布上选择正确后端的频率，也没有测量端到端延时。它是机制可行的证据，不是性能基准。</p>
+<h3>14.3 演示 2：两分钟原地架构修改</h3>
+<p>第二段演示修改一个已有的单文件 AI Infra 架构页面。用户要求一系列文案和组件修改；Agent 读取 <code>index.html</code>、定位文本、编辑，浏览器随后刷新。其中有两个时刻尤其相关。</p>
+<p>第一，终端记录了一次打断：</p>
+<pre><code class="language-text">⚡ 检测到用户打断，停止播放
+✓ 完成：把 AI Infra 全站架构标题改为……
+</code></pre>
+<p>旧音频立即停止；任务结果仍然完成并播报。这是预期行为：打断结束的是<strong>语音</strong>，不一定是<strong>工作</strong>。用户可以打断以提出新问题，同时让之前的任务继续，或者说「取消」来停止工作。</p>
+<p>第二，终端记录了一次 ASR 兜底：</p>
+<pre><code class="language-text">未收到委派，按 ASR 直接路由：把 MaaS 层的 API 网关改为 AI 网关。
+委派：把 MaaS 层的 API 网关改为 AI 网关。
+[rewrite-decision] P(rewrite)=0.00，阈值=0.80
+[progress] 决策：execute_with_llm（置信度 0.93）
+[announce] 好的，我这就处理。
+</code></pre>
+<p>前台模型这一轮没有委派，但编排器的 ASR 缓冲完成了路由。兜底创建了一个合成任务并路由。随后同一文本的真实委派会被任务管理器的活动键和幂等规则合并，避免第二次播报。这展示了兜底、去重和旁白抑制之间的交互。</p>
+<figure>
+<img src="figures/fig5-ai-infra.jpg" alt="语音原地修改后的 AI Infra 架构页面">
+<figcaption><b>图 5.</b> 两分钟演示后的产物：一份通过语音原地编辑的单文件 AI Infra 架构页面。人检查的是页面，而不是终端转写。原始导出为 3200 × 2030 PNG。</figcaption>
+</figure><h3>14.4 单元测试证据</h3>
+<p>110 个测试覆盖本文的机制级主张：</p>
+<ul>
+<li>路由类别、改写阈值、直答等待、历史传递、提示音、决策失败、Harness 置信度兜底、显式 Harness 请求、Harness 禁用行为和升级；</li>
+<li>委派提取、取消检测、Markdown 清洗、NDJSON 解析和语音文本截断；</li>
+<li>重复合并、幂等、合成任务、取消报告和进度事件；</li>
+<li>文件工具、唯一匹配编辑、命令开关和工具 schema；</li>
+<li>TTS 端点派生、语言检测和安全停止。</li>
+</ul>
+<p>测试套件不覆盖：</p>
+<ul>
+<li>真实麦克风采集、扬声器播放或回声；</li>
+<li>与 Qwen-Audio-Live 的真实 WebSocket 会话；</li>
+<li>真实 DeepSeek/Qwen 调用；</li>
+<li>浏览器渲染或 Vite 刷新；</li>
+<li>用户感知延时或任务分布上的成功率。</li>
+</ul>
+<p>这些空白正是本文报告定性评估而不是基准测试的原因。</p>
+<h3>14.5 证据汇总</h3>
+<div class="table-caption"><b>表 16.</b> 本文主张的证据。</div><table>
+<thead>
+<tr>
+<th>主张</th>
+<th>证据</th>
+<th>强度</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>连续语音与打断</td>
+<td>演示 1/2 轨迹；本地状态机；任务/协议单元测试</td>
+<td>已演示，未测量</td>
+</tr>
+<tr>
+<td>暂停/恢复与语音取消</td>
+<td>实现；手动演示；取消测试</td>
+<td>已演示</td>
+</tr>
+<tr>
+<td>选择性改写</td>
+<td>路由测试；<i>P</i> = 0.00 的演示轨迹</td>
+<td>机制已测试</td>
+</tr>
+<tr>
+<td>三路路由与兜底</td>
+<td>使用 fake 的 35 个路由测试</td>
+<td>单元级较强</td>
+</tr>
+<tr>
+<td>原地产物编辑</td>
+<td>演示 1/2 录屏；最终页面</td>
+<td>已演示</td>
+</tr>
+<tr>
+<td>可插拔 Harness 契约</td>
+<td>Harness runner；NDJSON 解析测试；演示 2 中的真实 <code>dsh</code> 运行</td>
+<td>已对一个 Harness 演示</td>
+</tr>
+<tr>
+<td>播报结果且不阻塞音频</td>
+<td>独立 TTS 路径；生成令牌；TTS 测试</td>
+<td>机制已测试</td>
+</tr>
+<tr>
+<td>整体任务成功率/延时</td>
+<td>未系统测量</td>
+<td>弱/未来工作</td>
+</tr>
+</tbody></table>
+<h3>14.6 有效性威胁</h3>
+<p><strong>单一环境。</strong> 所有证据来自一台 macOS 开发机、特定 Qwen/DeepSeek 模型版本和网络。其他平台、提供方或模型快照可能不同。</p>
+<p><strong>单次演示。</strong> 两段视频是说明性的，不是重复试验。它们可能有选择性。本文不宣称成功率。</p>
+<p><strong>没有用户研究。</strong> 以结果为中心的交互主张是设计论证，由演示支持，而不是对用户注意力、信任或任务时间的测量改进。</p>
+<p><strong>路由器真值。</strong> 单元测试使用 fake 和预期选择；它们验证路由逻辑，而不是决策模型在代表性任务分布上的准确率。</p>
+<p><strong>代码覆盖。</strong> 110 个测试覆盖机制，但不覆盖音频栈、网络或浏览器。测试通过是必要条件，但不是生产主张的充分条件。</p>
+<h2>15. 讨论</h2>
+<h3>15.1 为什么把语音模型与执行器分开？</h3>
+<p>一个同时负责听、规划、改代码和播报的单一模型会很优雅，但它把三种不同的延时和可靠性需求混在一起。听需要连续、低延时的音频。规划和编辑需要长周期上下文与工具。播报结果需要一个能超出当前轮次生命周期的声音。把这些角色分开，可以让每个组件独立选择和扩展。代价是编排复杂度；收益是长时间编程任务不会拖垮音频循环。</p>
+<h3>15.2 多引擎路由作为调度问题</h3>
+<p>三条路由构成一个小型调度器。决策模型估计任务类别和置信度；路由器施加成本与能力约束。这更接近服务系统调度器，而不是提示词链。设计可以扩展为带队列、并发上限、每路由预算和学习成本模型的调度器。当前实现保持策略简单可检查：三个类别、一个置信度门控、一个有界工具循环和显式兜底。</p>
+<h3>15.3 Harness 契约与互操作</h3>
+<p>Harness 契约刻意保持最小：命令、提示词、NDJSON、cwd、超时、取消。这使得包装不同编程 Agent 而不改变语音循环成为可能。代价是编排器对 Harness 内部了解很少；它无法检查中间计划或强制执行细粒度权限。更丰富的契约可以暴露工具级事件、文件修改摘要和审批请求。这对安全性和 UX 都是很有前景的方向。</p>
+<h3>15.4 语音与文本</h3>
+<p>RTA 并不主张语音取代文本。语音非常适合表达意图、调整方向、打断和简短确认。文本更适合审查 diff、阅读长文档和精确编辑。设计让每种模态做它最擅长的事：语音负责控制和结果，文本/产物负责内容。这种混合视角比纯语音界面更现实。</p>
+<h3>15.5 信任与监督</h3>
+<p>系统给人三个控制原语：打断、暂停、取消。这些是必要的，但不足以建立信任。用户还需要知道 Agent 在做什么，以及它是否改对了文件。终端轨迹和产物提供了证据，但生产系统还应增加变更摘要、diff 视图，以及对破坏性操作的审批步骤。当前工作区是上下文边界，不是安全边界；更强的隔离是处理不可信任务的前提。</p>
+<h2>16. 局限与未来工作</h2>
+<h3>16.1 局限</h3>
+<ul>
+<li><strong>平台锁定。</strong> 实现依赖 macOS 的 <code>avfoundation</code>、<code>say</code> 和 <code>pynput</code>。Linux 和 Windows 需要不同的音频与热键层。</li>
+<li><strong>FFmpeg 依赖。</strong> 采集需要 <code>ffmpeg</code>；除非使用 <code>--no-playback</code>，否则播放需要 <code>ffplay</code>。</li>
+<li><strong>回声。</strong> 外放扬声器会把 Agent 的声音送回麦克风。系统建议戴耳机或暂停，但没有执行声学回声消除。</li>
+<li><strong>仅本地打断。</strong> 服务端没有被取消；它可能继续生成并为被打断的轮次计费。</li>
+<li><strong>单一 Harness 实例。</strong> 仓库演示一个 Harness runner。多 Harness 选择是接口设计，不是已部署的调度器。</li>
+<li><strong>工作区不是沙箱。</strong> 绝对路径和 shell 命令可以触达宿主。运行不可信任务需要外部隔离。</li>
+<li><strong>提供方专属的实时协议。</strong> 事件名和委派语义是 Qwen 专有的。切换到 GPT Live 或其他模型需要适配器。</li>
+<li><strong>整段语音 TTS。</strong> 语音在播放前被合成为完整文件；长结果的首声延时更高。流式 TTS 是未来工作。</li>
+<li><strong>没有正式评估。</strong> 没有受控的延时、WER、任务成功率或用户注意力研究。</li>
+<li><strong>可观测性有限。</strong> 终端轨迹对开发者有用，但不是指标或审计系统。</li>
+</ul>
+<h3>16.2 未来工作</h3>
+<ol>
+<li><strong>实时语音的提供方抽象。</strong> 为音频格式、轮次事件、委派和取消定义一个小接口，然后为 GPT Live 和其他全双工模型实现适配器。</li>
+<li><strong>多 Harness 注册表与调度器。</strong> 按任务类别、成本或用户偏好选择 Harness；支持串行和并行组合；暴露更丰富的进度契约。</li>
+<li><strong>流式 TTS。</strong> 逐句合成并更早开始播放；保持打断和生成令牌语义。</li>
+<li><strong>声学回声消除与 VAD。</strong> 改善外放可用性和轮次结束检测，缩短固定的 1.0 秒静默等待。</li>
+<li><strong>带权限的沙箱。</strong> 让工作区成为真正的文件/命令边界，并对破坏性操作显式审批。</li>
+<li><strong>路由评估。</strong> 构建带标签的语音任务语料，测量路由准确率、成本、延时和升级率。</li>
+<li><strong>多模态上下文。</strong> 让 Agent 看到当前浏览器页面或屏幕，使用户可以直接说「把这个间距修一下」，而不必描述。</li>
+<li><strong>用户研究。</strong> 测量有/无以结果为中心界面时的注意力、信任、任务时间和错误恢复。</li>
+<li><strong>审计与变更摘要。</strong> 生成人类可读的 diff，以及包含修改文件、运行测试和未解决风险的语音摘要。</li>
+</ol>
+<h2>17. 结论</h2>
+<p>RTA 是一种实时 Agent 系统架构：它把语音视为控制平面，把产物视为共享状态，把执行视为一组可插拔引擎。实现组合了全双工语音前端、本地打断与会话状态机、选择性改写门控、低延时三路路由器、LLM 工具循环、进程隔离的编程 Harness，以及独立语音输出路径。它运行在笔记本上，指向任意本地目录，原地编辑文档和代码，并在工作完成时播报一句简短结果。</p>
+<p>核心主张不是某个单一组件新颖，而是这种组合改变了交互：人说话、打断、看着页面变化、聆听结果，而不是输入提示词并阅读转写。演示展示了机制在页面构建和原地架构编辑上的运行；110 个测试固定了路由、改写、去重、取消和播报策略；延时与成本分析解释了等待发生在哪里，以及路由器为什么存在。</p>
+<p>局限是真实的：本地打断不会取消服务端生成，工作区不是沙箱，实时协议是提供方专属的，评估是定性的。这些是工程和研究上的 openings，而不是放弃该方法的理由。随着全双工语音模型、低延时路由器和编程 Harness 持续进步，本文描述的组合会变得更便宜、更有能力。仍然存在且最重要的设计问题是：Agent 应该如何花费人的注意力？RTA 的回答是：把它花在结果上。</p>
+<h2>参考文献</h2>
+<ol class="references">
+<li>Y. Chu, J. Xu, X. Zhou, Q. Yang, S. Zhang, Z. Yan, C. Zhou, and J. Zhou, "Qwen-Audio: Advancing Universal Audio Understanding via Unified Large-Scale Audio-Language Models," arXiv:2311.07919, 2023.</li>
+<li>Y. Chu, J. Xu, Q. Yang, H. Wei, X. Wei, Z. Guo, Y. Leng, Y. Lv, J. He, J. Lin, C. Zhou, and J. Zhou, "Qwen2-Audio Technical Report," arXiv:2407.10759, 2024.</li>
+<li>A. Défossez, L. Mazaré, M. Orsini, A. Royer, P. Pérez, H. Jégou, E. Grave, and N. Zeghidour, "Moshi: a speech-text foundation model for real-time dialogue," arXiv:2410.00037, 2024.</li>
+<li>OpenAI, "GPT-4o System Card," arXiv:2410.21276, 2024.</li>
+<li>S. Yao, J. Zhao, D. Yu, N. Du, I. Shafran, K. Narasimhan, and Y. Cao, "ReAct: Synergizing Reasoning and Acting in Language Models," ICLR, 2023. arXiv:2210.03629.</li>
+<li>T. Schick, J. Dwivedi-Yu, R. Dessì, R. Raileanu, M. Lomeli, L. Zettlemoyer, N. Cancedda, and T. Scialom, "Toolformer: Language Models Can Teach Themselves to Use Tools," NeurIPS, 2023. arXiv:2302.04761.</li>
+<li>DeepSeek-AI, "DeepSeek-V3 Technical Report," arXiv:2412.19437, 2024.</li>
+<li>A. Radford, J. W. Kim, T. Xu, G. Brockman, C. McLeavey, and I. Sutskever, "Robust Speech Recognition via Large-Scale Weak Supervision," ICML, 2023. arXiv:2212.04356.</li>
+<li>I. Fette and A. Melnikov, "The WebSocket Protocol," RFC 6455, IETF, 2011.</li>
+<li>FFmpeg Project, "FFmpeg Documentation," <a href="https://ffmpeg.org/documentation.html">https://ffmpeg.org/documentation.html</a>.</li>
+<li>Anthropic, "Building Effective Agents," 2024, <a href="https://www.anthropic.com/engineering/building-effective-agents">https://www.anthropic.com/engineering/building-effective-agents</a>.</li>
+<li>OpenAI, "Realtime API," <a href="https://platform.openai.com/docs/guides/realtime">https://platform.openai.com/docs/guides/realtime</a>.</li>
+</ol><h2>附录 A. 协议示例</h2>
+<h3>A.1 会话更新</h3>
+<pre><code class="language-json">{
+  &quot;type&quot;: &quot;session.update&quot;,
+  &quot;event_id&quot;: &quot;8f0c...&quot;,
+  &quot;session&quot;: {
+    &quot;model&quot;: &quot;qwen-audio-4.0-realtime-preview&quot;,
+    &quot;modalities&quot;: [&quot;text&quot;, &quot;audio&quot;],
+    &quot;turn_detection&quot;: {&quot;type&quot;: &quot;duplex&quot;},
+    &quot;delegation&quot;: {&quot;type&quot;: &quot;client&quot;},
+    &quot;voice&quot;: &quot;qingyou&quot;,
+    &quot;instructions&quot;: &quot;&lt;front instructions&gt;&quot;
+  }
+}
+</code></pre>
+<h3>A.2 音频帧</h3>
+<pre><code class="language-json">{
+  &quot;type&quot;: &quot;session.input_audio.append&quot;,
+  &quot;event_id&quot;: &quot;a12e...&quot;,
+  &quot;audio&quot;: &quot;&lt;640 字节的 base64 编码&gt;&quot;
+}
+</code></pre>
+<h3>A.3 委派事件（节选）</h3>
+<pre><code class="language-json">{
+  &quot;type&quot;: &quot;session.delegation.created&quot;,
+  &quot;event_id&quot;: &quot;evt_123&quot;,
+  &quot;delegation_id&quot;: &quot;dlg_456&quot;,
+  &quot;summary&quot;: &quot;把默认套餐改成专业版&quot;,
+  &quot;arguments&quot;: &quot;{\&quot;request\&quot;:\&quot;把默认套餐改成专业版\&quot;}&quot;,
+  &quot;context&quot;: {
+    &quot;messages&quot;: [
+      {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;把默认套餐改成专业版&quot;}
+    ]
+  }
+}
+</code></pre>
+<h3>A.4 Harness NDJSON</h3>
+<pre><code class="language-text">{&quot;type&quot;:&quot;status&quot;,&quot;phase&quot;:&quot;turn_start&quot;}
+{&quot;type&quot;:&quot;status&quot;,&quot;phase&quot;:&quot;step_start&quot;,&quot;step&quot;:1}
+{&quot;type&quot;:&quot;text&quot;,&quot;text&quot;:&quot;正在读取 index.html。&quot;}
+{&quot;type&quot;:&quot;text&quot;,&quot;text&quot;:&quot;正在更新套餐标签。&quot;}
+{&quot;type&quot;:&quot;final&quot;,&quot;text&quot;:&quot;已在 index.html 中把默认套餐改为专业版，并确认开发服务器已刷新。&quot;}
+</code></pre>
+<h3>A.5 旁白</h3>
+<pre><code class="language-json">{
+  &quot;type&quot;: &quot;session.commentary.append&quot;,
+  &quot;event_id&quot;: &quot;c90a...&quot;,
+  &quot;delegation_id&quot;: &quot;dlg_456&quot;,
+  &quot;content&quot;: &quot;已把默认套餐改为专业版。&quot;
+}
+</code></pre>
+<h2>附录 B. 参数</h2>
+<p>大多数布尔选项使用 <code>argparse.BooleanOptionalAction</code>；对应的 <code>--no-...</code> 形式可用（例如 <code>--no-barge-in</code>、<code>--no-harness-enabled</code>、<code>--no-rewrite</code>）。</p>
+<div class="table-caption"><b>表 17.</b> 命令行参数与默认值。</div><table>
+<thead>
+<tr>
+<th>参数</th>
+<th>默认值</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>&lt;workspace&gt;</code></td>
+<td>必填</td>
+<td>文件、命令和 Harness 的工作目录</td>
+</tr>
+<tr>
+<td><code>--check</code></td>
+<td>关</td>
+<td>检查依赖、密钥、端点与 ping 后退出</td>
+</tr>
+<tr>
+<td><code>--route TEXT</code></td>
+<td>无</td>
+<td>不连音频，运行一次路由</td>
+</tr>
+<tr>
+<td><code>--json</code></td>
+<td>关</td>
+<td>把 <code>--route</code> 结果输出为 JSON</td>
+</tr>
+<tr>
+<td><code>--replay PCM</code></td>
+<td>无</td>
+<td>用 16 kHz PCM 回放代替麦克风</td>
+</tr>
+<tr>
+<td><code>--verbose</code></td>
+<td>关</td>
+<td>打印所有服务端事件</td>
+</tr>
+<tr>
+<td><code>--voice</code></td>
+<td><code>qingyou</code></td>
+<td>前台音色</td>
+</tr>
+<tr>
+<td><code>--instructions</code></td>
+<td>内置</td>
+<td>前台模型指令</td>
+</tr>
+<tr>
+<td><code>--mic</code></td>
+<td><code>:default</code></td>
+<td>ffmpeg avfoundation 输入设备</td>
+</tr>
+<tr>
+<td><code>--workspace-id</code></td>
+<td>环境变量/空</td>
+<td>阿里云工作区专属端点</td>
+</tr>
+<tr>
+<td><code>--region</code></td>
+<td><code>cn-beijing</code></td>
+<td>阿里云地域</td>
+</tr>
+<tr>
+<td><code>--url</code></td>
+<td>环境变量/空</td>
+<td>完整 WebSocket URL（不含 <code>model=</code>）</td>
+</tr>
+<tr>
+<td><code>--live-model</code></td>
+<td><code>qwen-audio-3.1-live</code></td>
+<td>URL 中的服务入口模型</td>
+</tr>
+<tr>
+<td><code>--front-model</code></td>
+<td><code>qwen-audio-4.0-realtime-preview</code></td>
+<td><code>session.model</code> 中的前台模型</td>
+</tr>
+<tr>
+<td><code>--key-file</code></td>
+<td>无</td>
+<td>阿里云/Qwen API 密钥文件</td>
+</tr>
+<tr>
+<td><code>--base-url</code></td>
+<td>无</td>
+<td>覆盖决策/compatible-mode base URL</td>
+</tr>
+<tr>
+<td><code>--decision-model</code></td>
+<td><code>decision-model</code></td>
+<td>结构化决策模型</td>
+</tr>
+<tr>
+<td><code>--deepseek-model</code></td>
+<td><code>deepseek-flash</code></td>
+<td>执行模型</td>
+</tr>
+<tr>
+<td><code>--deepseek-key-file</code></td>
+<td>无</td>
+<td>DeepSeek API 密钥文件</td>
+</tr>
+<tr>
+<td><code>--deepseek-base-url</code></td>
+<td><code>https://api.deepseek.com</code></td>
+<td>OpenAI 兼容执行 base URL</td>
+</tr>
+<tr>
+<td><code>--deepseek-timeout</code></td>
+<td>120 秒</td>
+<td>执行请求超时</td>
+</tr>
+<tr>
+<td><code>--tool-steps</code></td>
+<td>50</td>
+<td>最大工具循环迭代次数</td>
+</tr>
+<tr>
+<td><code>--escalate-to-harness</code></td>
+<td>开</td>
+<td>工具循环耗尽后升级</td>
+</tr>
+<tr>
+<td><code>--enable-thinking</code></td>
+<td>关</td>
+<td>启用 DeepSeek/Qwen thinking（增加延时）</td>
+</tr>
+<tr>
+<td><code>--decision-timeout</code></td>
+<td>30 秒</td>
+<td>决策端点超时</td>
+</tr>
+<tr>
+<td><code>--rewrite</code></td>
+<td>开</td>
+<td>启用选择性改写</td>
+</tr>
+<tr>
+<td><code>--rewrite-model</code></td>
+<td><code>qwen3.7-flash</code></td>
+<td>改写模型</td>
+</tr>
+<tr>
+<td><code>--rewrite-temperature</code></td>
+<td>0.2</td>
+<td>改写温度</td>
+</tr>
+<tr>
+<td><code>--rewrite-max-tokens</code></td>
+<td>256</td>
+<td>改写输出上限</td>
+</tr>
+<tr>
+<td><code>--rewrite-timeout</code></td>
+<td>30 秒</td>
+<td>改写调用超时</td>
+</tr>
+<tr>
+<td><code>--rewrite-threshold</code></td>
+<td>0.8</td>
+<td>触发改写的最小 <code>P(rewrite)</code></td>
+</tr>
+<tr>
+<td><code>--history-turns</code></td>
+<td>6</td>
+<td>保留的上下文轮数</td>
+</tr>
+<tr>
+<td><code>--speech-limit</code></td>
+<td>600</td>
+<td>最大播报字符数</td>
+</tr>
+<tr>
+<td><code>--input-settle</code></td>
+<td>1.0 秒</td>
+<td>委派后的静默时间</td>
+</tr>
+<tr>
+<td><code>--announce</code></td>
+<td>开</td>
+<td>执行前播报提示</td>
+</tr>
+<tr>
+<td><code>--tools</code></td>
+<td>开</td>
+<td>为 <code>execute_with_llm</code> 启用本地工具</td>
+</tr>
+<tr>
+<td><code>--command-tool</code></td>
+<td>开</td>
+<td>启用 <code>run_command</code></td>
+</tr>
+<tr>
+<td><code>--command-timeout</code></td>
+<td>20 秒</td>
+<td>默认 <code>run_command</code> 超时（最大 120 秒）</td>
+</tr>
+<tr>
+<td><code>--harness-enabled</code></td>
+<td>开</td>
+<td>启用 Harness 路由</td>
+</tr>
+<tr>
+<td><code>--harness-min-confidence</code></td>
+<td>0.5</td>
+<td>保留 Harness 路由的最低置信度</td>
+</tr>
+<tr>
+<td><code>--harness-cmd</code></td>
+<td><code>dsh --profile headless</code></td>
+<td>Harness 命令</td>
+</tr>
+<tr>
+<td><code>--harness-timeout</code></td>
+<td>600 秒</td>
+<td>Harness 进程超时</td>
+</tr>
+<tr>
+<td><code>--harness-json</code></td>
+<td>开</td>
+<td>追加 <code>--json</code> 并解析 NDJSON</td>
+</tr>
+<tr>
+<td><code>--summarize-harness</code></td>
+<td>开</td>
+<td>总结长 Harness 结果</td>
+</tr>
+<tr>
+<td><code>--barge-in</code></td>
+<td>开</td>
+<td>启用本地打断</td>
+</tr>
+<tr>
+<td><code>--barge-threshold</code></td>
+<td>0.12</td>
+<td>打断的 RMS 阈值</td>
+</tr>
+<tr>
+<td><code>--no-hotkey</code></td>
+<td>关</td>
+<td>禁用全局 <code>R+T</code> 热键</td>
+</tr>
+<tr>
+<td><code>--no-playback</code></td>
+<td>关</td>
+<td>只打印，不播放音频</td>
+</tr>
+<tr>
+<td><code>--tts</code></td>
+<td><code>qwen</code></td>
+<td><code>qwen</code>、<code>say</code> 或 <code>off</code></td>
+</tr>
+<tr>
+<td><code>--tts-model</code></td>
+<td><code>qwen3-tts-flash</code></td>
+<td>Qwen TTS 模型</td>
+</tr>
+<tr>
+<td><code>--tts-voice</code></td>
+<td><code>Cherry</code></td>
+<td>Qwen TTS 音色</td>
+</tr>
+<tr>
+<td><code>--tts-url</code></td>
+<td>无</td>
+<td>覆盖 TTS 端点</td>
+</tr>
+<tr>
+<td><code>--tts-timeout</code></td>
+<td>45 秒</td>
+<td>TTS 合成/播放超时</td>
+</tr>
+<tr>
+<td><code>--say-voice</code></td>
+<td><code>Tingting</code></td>
+<td>macOS <code>say</code> 兜底音色</td>
+</tr>
+<tr>
+<td><code>--max-workers</code></td>
+<td>2</td>
+<td>工作线程数</td>
+</tr>
+<tr>
+<td><code>--idempotency-window</code></td>
+<td>6.0 秒</td>
+<td>重复结果复用窗口</td>
+</tr>
+</tbody></table>
+<h2>附录 C. 提示词</h2>
+<p>生产提示词以中文编写。以下给出中文原文含义；标识符和名称保持不变。</p>
+<h3>C.1 前台语音指令</h3>
+<blockquote>
+<p>你是 RT 实时语音助手的前台。你的职责是听用户说话。简单闲聊可以直接回答；需要后端处理的请求交给应用。</p>
+<p>规则：</p>
+<ol>
+<li>简单问候、寒暄、感谢、自我介绍等闲聊，可以直接简短回答，不要委派。</li>
+<li>时间日期、查询、分析、翻译、写作、执行操作、读写文件、改代码等请求，必须委派给应用处理，不要自己回答。</li>
+<li>委派前用一句话说明你在处理；委派后保持安静，等待应用结果。</li>
+<li>收到应用结果后不用你播报，应用会自己播报；这一轮结束后不要重复委派同一任务。</li>
+<li>用户说「取消」或「停止」时，也要委派给应用。</li>
+</ol>
+</blockquote>
+<h3>C.2 路由指令</h3>
+<blockquote>
+<p>你是 Agent 的任务路由器。阅读用户输入，在三个选项中选择最匹配的一个。判断顺序：不需要模型也不需要工具的直接回答选 direct_reply；其余需要大模型的请求（对话、解释、翻译、写作、总结、分析、读写文件、运行命令/测试、局部修改代码）都选 execute_with_llm；只有从零创建复杂新模块/多模块项目、创建完整 CLI 和测试，或明确复杂、跨文件、需要多轮规划和反复验证、预计工具调用会超过 50 步的编程任务，才选 execute_with_harness。用户明确说「用 harness / 使用 dsh / 交给执行代理」时也必须选 execute_with_harness。优先选择更轻的路径，不要因为输入长、措辞复杂或听起来重要就升级到 harness。</p>
+</blockquote>
+<p>三个判据块还补充了示例和排除项。特别是 Harness 判据排除了普通单文件修改、加一个函数、改配置、修一个明确 bug 和普通问答。</p>
+<h3>C.3 改写指令</h3>
+<blockquote>
+<p>判断用户语音转写文本是否需要先改写成更清晰、意图明确的 prompt，再交给下游模型。需要改写：口语化严重、语气词/重复多、指代不清、结构混乱、信息顺序跳跃，直接交给下游模型容易误解或漏掉约束。不需要改写：已经清晰、简洁、意图明确，或只是简单问答/短指令。宁可少改写，不要过度改写；只有明显需要整理时才判断为需要。</p>
+</blockquote>
+<h3>C.4 改写系统提示词（节选）</h3>
+<ol>
+<li>只做表达层面的整理，保持原文的人称和视角。不要把用户的话改写成第三人称摘要或任务拆解。</li>
+<li>保留全部意图、关键信息和约束；时间、地点、数量、对象、交付物、截止时间、格式要求，以及做这件事的目的或背景，一个都不能删；也不要新增用户没说过的需求或偏好，不回答输入中的问题。</li>
+<li>删除的只是语气词、口头禅、重复、寒暄、跑题内容和「请帮我」「作为 AI」这类客套元话语；明显的指代要补全。</li>
+<li>用户提出的每一项要求都要在输出里对应出现，不能漏项或合并掉；信息多时输出可以是一小段，不要硬压成一句话。疑问句保留疑问语气，不要改写成「确认 X 是否……」这类祈使句。</li>
+<li>只输出整理后的 prompt 本身：不要解释、不要前后缀、不要引号、不要 Markdown 代码块，也不要分点罗列（除非原文本身就是多步骤任务）。</li>
+</ol>
+<h3>C.5 执行系统提示词</h3>
+<blockquote>
+<p>你是 RT 语音助手的后台执行模型。你可以进行对话、解释、推理、翻译、写作、总结，也可以读取、创建和修改本地文件，运行命令和测试。如果只是对话、解释、翻译或写作，直接用简洁的简体中文口语回答，通常不超过三句话（用户明确要求详细时除外），不必调用工具。如果需要修改代码：先读取相关文件；优先用 edit_file 做精确的最小修改，只有创建新文件或整体重写时才用 write_file；修改后运行相关测试或命令验证。最终用简洁的简体中文说明结论或改了什么、验证结果如何，不要粘贴大段代码，不要输出 Markdown 标题或表格。</p>
+</blockquote>
+<h3>C.6 Harness 总结提示词</h3>
+<blockquote>
+<p>把下面的执行结果压缩成一句适合语音播报的中文结论，最多 80 字。保留关键结论；文件名、路径、数字必须与原文完全一致，不要改写或合并。不要读代码、日志或 Markdown。</p>
+</blockquote>
+<h2>附录 D. 算法</h2>
+<h3>D.1 打断与重新激活</h3>
+<div class="algorithm">
+<div class="alg-title"><b>算法 3.</b> 本地打断与重新激活。</div>
+<pre>当（播放器正在说话或 TTS 正在说话）时，对每个麦克风帧 f：
+    如果 RMS(f) &gt; 0.12:
+        loud_frames += 1
+        如果 loud_frames &gt;= 4:
+            player.stop(); tts.stop()
+            muted = true; user_turn = false
+            loud_frames = 0
+            返回
+    否则:
+        loud_frames = 0<p>对每个输出音频/转写增量：
+    如果 muted:
+        如果 pending_tasks == 0 且 not tts.speaking()
+           且 user_turn 且 (now - last_output &gt;= 0.8):
+            muted = false
+    如果 muted: 丢弃增量
+    否则: 播放/打印增量</pre></p>
+</div><h3>D.2 去重</h3>
+<div class="algorithm">
+<div class="alg-title"><b>算法 4.</b> 委派去重。</div>
+<pre>key = normalize(text)
+如果 active[key] 存在:
+    active[key].add_delegation(id)
+    返回 active[key]
+如果 recent[key] 存在且 now - recent[key].time &lt; 6 秒:
+    如果 delegation.synthetic: 重放语音结果
+    否则: 静默忽略
+    返回 None
+task = new Task(key, text)
+active[key] = task
+提交到工作线程池</pre>
+</div><h2>附录 E. 复现与媒体</h2>
+<h3>E.1 测试命令</h3>
+<pre><code class="language-bash">cd rt-developer
+python3 -m unittest discover -s tests -v
+</code></pre>
+<p>预期：在当前笔记本上，110 个测试全部通过，耗时不到一秒。</p>
+<h3>E.2 实时演示</h3>
+<pre><code class="language-bash">cd rt-developer
+python3 -m pip install -r requirements.txt
+brew install ffmpeg
+export ALIYUN_API_KEY=sk-...
+export DEEPSEEK_API_KEY=sk-...
+python3 rt_agent.py /path/to/your/project
+</code></pre>
+<h3>E.3 媒体清单</h3>
+<div class="table-caption"><b>表 18.</b> 演示与媒体清单。</div><table>
+<thead>
+<tr>
+<th>条目</th>
+<th>路径</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>30 秒页面构建</td>
+<td><code>videos/rt_agent_develop_website_30s.mp4</code></td>
+<td>1280×726，H.264/AAC，30.1 秒</td>
+</tr>
+<tr>
+<td>30 秒 GIF 预览</td>
+<td><code>videos/rt_agent_develop_website_30s.gif</code></td>
+<td>880×499，无声，降分辨率</td>
+</tr>
+<tr>
+<td>两分钟架构修改</td>
+<td><code>videos/rtagent_update_architecture.mp4</code></td>
+<td>1920×1088，30 fps，116.2 秒</td>
+</tr>
+<tr>
+<td>最终架构页面</td>
+<td><code>demo/ai_infra_architecture/index.html</code></td>
+<td>单文件交互页面</td>
+</tr>
+<tr>
+<td>导出的架构图</td>
+<td><code>demo/ai_infra_architecture/ai-infra-architecture.png</code></td>
+<td>3200×2030</td>
+</tr>
+<tr>
+<td>配套技术文章</td>
+<td><code>blog/rta-real-time-agent.md</code></td>
+<td>中文，含视频与图片</td>
+</tr>
+</tbody></table>
+<h3>E.4 代码可用性</h3>
+<p>实现、测试、演示和配套文章位于 <a href="https://github.com/tobegit3hub/rt-agent">https://github.com/tobegit3hub/rt-agent</a>。本文图片来自仓库中的屏幕录制和导出的架构图。单元测试自包含，不需要 API 密钥。</p>
+
+</main>
+</body>
+</html>

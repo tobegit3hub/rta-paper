@@ -1,0 +1,392 @@
+@page {
+  size: A4;
+  margin: 22mm 22mm 24mm 22mm;
+  @top-right {
+    content: "RTA：实时 Agent 架构 · 预印本";
+    font-family: "PingFang SC", "Heiti SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+    font-size: 7.6pt;
+    color: #777;
+  }
+  @bottom-left {
+    content: "tobegit3hub@gmail.com";
+    font-family: "PingFang SC", "Heiti SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+    font-size: 7.6pt;
+    color: #777;
+  }
+  @bottom-right {
+    content: counter(page);
+    font-family: "PingFang SC", "Heiti SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+    font-size: 8.5pt;
+    color: #333;
+  }
+}
+
+html {
+  font-size: 10.5pt;
+}
+
+body {
+  margin: 0;
+  color: #111;
+  background: #fff;
+  font-family: "Songti SC", "STSong", "Noto Serif CJK SC", "SimSun", serif;
+  font-size: 10.5pt;
+  line-height: 1.72;
+  text-align: justify;
+  text-justify: inter-ideograph;
+  hyphens: none;
+  -webkit-hyphens: auto;
+  orphans: 3;
+  widows: 3;
+}
+
+main {
+  max-width: 100%;
+}
+
+h1 {
+  margin: 0 0 10pt;
+  font-size: 19pt;
+  line-height: 1.38;
+  font-weight: 700;
+  text-align: center;
+  letter-spacing: -0.01em;
+}
+
+h2 {
+  margin: 20pt 0 7pt;
+  padding-top: 7pt;
+  border-top: 0.6pt solid #c9c9c9;
+  font-size: 13.8pt;
+  line-height: 1.4;
+  font-weight: 700;
+  text-align: left;
+  break-after: avoid;
+}
+
+h3 {
+  margin: 13pt 0 5pt;
+  font-size: 11.6pt;
+  line-height: 1.4;
+  font-weight: 700;
+  text-align: left;
+  break-after: avoid;
+}
+
+p {
+  margin: 0 0 6.5pt;
+}
+
+a {
+  color: #174a7c;
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+b, strong {
+  font-weight: 700;
+}
+
+ul, ol {
+  margin: 4pt 0 8pt;
+  padding-left: 18pt;
+}
+
+li {
+  margin: 0 0 3pt;
+}
+
+blockquote {
+  margin: 9pt 0;
+  padding: 7pt 11pt;
+  border-left: 2.5pt solid #6b7280;
+  background: #f7f7f7;
+  color: #222;
+  font-style: italic;
+}
+
+blockquote p {
+  margin: 0;
+}
+
+code {
+  font-family: "SFMono-Regular", "SF Mono", Menlo, Consolas, "Liberation Mono", "PingFang SC", monospace;
+  font-size: 0.84em;
+  background: #f2f4f6;
+  border: 0.4pt solid #d8dee4;
+  border-radius: 2pt;
+  padding: 0.3pt 2.2pt;
+  white-space: break-spaces;
+}
+
+pre {
+  margin: 7pt 0 10pt;
+  padding: 8pt 9pt;
+  background: #f7f8fa;
+  border: 0.5pt solid #cfd6dd;
+  border-radius: 3pt;
+  font-family: "SFMono-Regular", "SF Mono", Menlo, Consolas, "Liberation Mono", "PingFang SC", monospace;
+  font-size: 7.8pt;
+  line-height: 1.36;
+  text-align: left;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  break-inside: avoid;
+}
+
+pre code {
+  background: none;
+  border: 0;
+  padding: 0;
+  font-size: 1em;
+  white-space: inherit;
+}
+
+figure {
+  margin: 11pt 0 12pt;
+  text-align: center;
+  break-inside: avoid;
+}
+
+figure img {
+  display: block;
+  max-width: 100%;
+  max-height: 168mm;
+  margin: 0 auto;
+  border: 0.5pt solid #d5d5d5;
+  background: #fff;
+}
+
+figure.fig-arch {
+  margin: 6pt 0 7pt;
+}
+
+figure.fig-arch img {
+  max-width: 94%;
+}
+
+figure.fig-arch figcaption {
+  font-size: 8.0pt;
+  line-height: 1.45;
+}
+
+figure.fig-medium img {
+  max-width: 82%;
+}
+
+figure.fig-tall img {
+  max-width: 71%;
+}
+
+figcaption {
+  margin: 5pt auto 0;
+  max-width: 95%;
+  font-family: "PingFang SC", "Heiti SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+  font-size: 8.4pt;
+  line-height: 1.55;
+  color: #333;
+  text-align: left;
+}
+
+.table-caption {
+  margin: 10pt 0 3pt;
+  font-family: "PingFang SC", "Heiti SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+  font-size: 8.6pt;
+  line-height: 1.35;
+  font-weight: 700;
+  color: #222;
+  break-after: avoid;
+}
+
+table {
+  width: 100%;
+  margin: 0 0 10pt;
+  border-collapse: collapse;
+  border-spacing: 0;
+  font-family: "PingFang SC", "Heiti SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+  font-size: 8.0pt;
+  line-height: 1.45;
+  text-align: left;
+  break-inside: auto;
+}
+
+thead {
+  display: table-header-group;
+}
+
+tr {
+  break-inside: avoid;
+}
+
+th, td {
+  border: 0.45pt solid #b9c0c7;
+  padding: 3.2pt 4.2pt;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+th {
+  background: #eef1f4;
+  font-weight: 700;
+}
+
+tbody tr:nth-child(even) {
+  background: #fafbfc;
+}
+
+.equation {
+  position: relative;
+  margin: 7pt 0 9pt;
+  text-align: center;
+  font-size: 10.4pt;
+  line-height: 1.45;
+}
+
+.eqno {
+  position: absolute;
+  right: 0;
+  top: 0;
+  font-size: 9.4pt;
+}
+
+.algorithm {
+  margin: 9pt 0 11pt;
+  padding: 7pt 9pt 6pt;
+  border: 0.55pt solid #8f9aa5;
+  background: #fbfbfc;
+  break-inside: avoid;
+}
+
+.alg-title {
+  margin-bottom: 4pt;
+  font-family: "PingFang SC", "Heiti SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+  font-size: 8.8pt;
+  line-height: 1.3;
+  text-align: left;
+}
+
+.algorithm pre {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 7.7pt;
+  line-height: 1.34;
+}
+
+.authors {
+  margin: 4pt 0 14pt;
+  text-align: center;
+}
+
+.authors .author {
+  margin: 0;
+  font-size: 11.5pt;
+  font-weight: 700;
+}
+
+.authors .meta {
+  margin: 3pt 0 0;
+  font-family: "PingFang SC", "Heiti SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+  font-size: 8.6pt;
+  color: #555;
+}
+
+.abstract {
+  margin: 12pt 0 8pt;
+  padding: 10pt 12pt;
+  border-left: 2.5pt solid #174a7c;
+  background: #f6f8fa;
+  font-size: 9.6pt;
+  line-height: 1.68;
+  text-align: justify;
+}
+
+.abstract p {
+  margin: 0 0 6pt;
+}
+
+.abstract p:last-child {
+  margin-bottom: 0;
+}
+
+.abstract .keywords {
+  margin-top: 7pt;
+  font-size: 9pt;
+  line-height: 1.4;
+}
+
+.references {
+  padding-left: 18pt;
+  font-size: 8.8pt;
+  line-height: 1.55;
+}
+
+.references li {
+  margin-bottom: 3.2pt;
+  text-align: left;
+}
+
+.pagebreak {
+  break-before: page;
+}
+
+.author-note {
+  margin-top: 16pt;
+  padding-top: 8pt;
+  border-top: 0.5pt solid #c9c9c9;
+  font-size: 8.6pt;
+  line-height: 1.55;
+  color: #444;
+}
+
+.author-note p {
+  margin: 0;
+}
+
+hr {
+  border: 0;
+  border-top: 0.5pt solid #d0d0d0;
+  margin: 15pt 0;
+}
+
+@media screen {
+  body {
+    background: #e9ecef;
+  }
+  main {
+    box-sizing: border-box;
+    width: 210mm;
+    min-height: 297mm;
+    margin: 18px auto;
+    padding: 22mm 22mm 24mm;
+    background: #fff;
+    box-shadow: 0 1px 8px rgba(0, 0, 0, 0.12);
+  }
+}
+
+@media print {
+  body {
+    background: #fff;
+  }
+  main {
+    width: auto;
+    margin: 0;
+    padding: 0;
+    box-shadow: none;
+  }
+  a {
+    color: #111;
+  }
+  figure, table, .algorithm, .abstract {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
+
+table.tool-table td:first-child code {
+  white-space: nowrap;
+}
